@@ -1,0 +1,284 @@
+package com.valstudio.tv
+
+import android.Manifest
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.valstudio.tv.data.model.LauncherSettings
+import com.valstudio.tv.data.model.ScreenRoute
+import com.valstudio.tv.data.model.WeatherState
+import com.valstudio.tv.data.repository.AppRepository
+import com.valstudio.tv.data.repository.SettingsRepository
+import com.valstudio.tv.data.repository.WeatherRepository
+import com.valstudio.tv.data.system.NetworkStatusMonitor
+import com.valstudio.tv.data.system.TvSystemSettingsHelper
+import com.valstudio.tv.data.system.WallpaperManagerHelper
+import com.valstudio.tv.ui.screens.AppDrawerScreen
+import com.valstudio.tv.ui.screens.HomeScreen
+import com.valstudio.tv.ui.screens.SettingsScreen
+import com.valstudio.tv.ui.theme.ValStudioTvTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+
+    private lateinit var settingsRepository: SettingsRepository
+    private lateinit var appRepository: AppRepository
+    private lateinit var weatherRepository: WeatherRepository
+    private lateinit var networkMonitor: NetworkStatusMonitor
+    private lateinit var wallpaperHelper: WallpaperManagerHelper
+    private lateinit var tvSettingsHelper: TvSystemSettingsHelper
+
+    // Lifted out of composition so that the Home button can reset the screen from onNewIntent.
+    private val routeState = mutableStateOf(ScreenRoute.HOME)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableImmersiveTvMode()
+
+        settingsRepository = SettingsRepository(applicationContext)
+        appRepository = AppRepository(applicationContext)
+        weatherRepository = WeatherRepository(applicationContext)
+        networkMonitor = NetworkStatusMonitor(applicationContext)
+        wallpaperHelper = WallpaperManagerHelper(applicationContext)
+        tvSettingsHelper = TvSystemSettingsHelper(applicationContext)
+
+        setContent {
+            val scope = rememberCoroutineScope()
+            val settings by settingsRepository.settingsFlow.collectAsState(initial = LauncherSettings())
+            val cachedWeather by settingsRepository.cachedWeatherFlow.collectAsState(initial = null)
+            val installedApps by appRepository.observeInstalledApps().collectAsState(initial = emptyList())
+            val networkState by networkMonitor.observeNetworkState().collectAsState(
+                initial = com.valstudio.tv.data.model.NetworkState()
+            )
+
+            var currentRoute by routeState
+            var weatherState by remember { mutableStateOf(WeatherState()) }
+            var showHomeDialog by remember { mutableStateOf(false) }
+
+            val wallpaperPickerLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocument()
+            ) { uri ->
+                if (uri != null) {
+                    scope.launch {
+                        val savedPath = wallpaperHelper.importCustomWallpaper(uri)
+                        if (savedPath != null) {
+                            settingsRepository.updateSettings { it.copy(customWallpaperPath = savedPath) }
+                        }
+                    }
+                }
+            }
+
+            val locationPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                if (granted) {
+                    val coords = weatherRepository.getLastKnownCoordinates()
+                    if (coords != null) {
+                        scope.launch {
+                            settingsRepository.updateSettings {
+                                it.copy(weatherCity = "Моё местоположение", weatherLat = coords.first, weatherLon = coords.second)
+                            }
+                        }
+                    }
+                } else {
+                    Toast.makeText(this, "Разрешение на геолокацию не предоставлено", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            suspend fun refreshWeatherNow() {
+                if (!settings.showWeather) return
+                val result = weatherRepository.fetchCurrentWeather(
+                    cityName = settings.weatherCity,
+                    lat = settings.weatherLat,
+                    lon = settings.weatherLon
+                )
+                result.onSuccess { fresh ->
+                    weatherState = fresh
+                    settingsRepository.cacheWeather(fresh)
+                }.onFailure {
+                    cachedWeather?.let { weatherState = it }
+                }
+            }
+
+            // Read the saved value directly: the collected state starts with defaults
+            // (prompt "not dismissed"), which would flash the dialog on every launch.
+            LaunchedEffect(Unit) {
+                val saved = settingsRepository.settingsFlow.first()
+                if (!saved.homeSetupPromptDismissed && !tvSettingsHelper.isDefaultHomeLauncher()) {
+                    showHomeDialog = true
+                }
+            }
+
+            LaunchedEffect(settings.showWeather, settings.weatherCity, settings.weatherLat, settings.weatherLon) {
+                if (!settings.showWeather) return@LaunchedEffect
+                while (true) {
+                    refreshWeatherNow()
+                    delay(30 * 60 * 1000L)
+                }
+            }
+
+            val dockApps = remember(installedApps, settings.dockPackages) {
+                if (settings.dockPackages.isEmpty()) {
+                    installedApps.take(6)
+                } else {
+                    settings.dockPackages.mapNotNull { pkg -> installedApps.find { it.packageName == pkg } }
+                }
+            }
+
+            val dockPackageNames = dockApps.map { it.packageName }
+
+            fun toggleDock(packageName: String) {
+                scope.launch {
+                    settingsRepository.updateSettings { current ->
+                        // While the stored list is empty the dock shows the first apps by default;
+                        // start from what the user actually sees so one tap doesn't wipe the rest.
+                        val base = if (current.dockPackages.isEmpty()) dockPackageNames else current.dockPackages
+                        val updated = if (base.contains(packageName)) base - packageName else base + packageName
+                        current.copy(dockPackages = updated)
+                    }
+                }
+            }
+
+            // A launcher must never close on Back: return to the home screen instead.
+            BackHandler(enabled = true) {
+                currentRoute = ScreenRoute.HOME
+            }
+
+            ValStudioTvTheme(accentColor = Color(settings.accentColorHex)) {
+                when (currentRoute) {
+                    ScreenRoute.HOME -> HomeScreen(
+                        settings = settings,
+                        dockApps = dockApps,
+                        weather = weatherState,
+                        networkState = networkState,
+                        onLaunchApp = { app ->
+                            if (!appRepository.launchApp(app.packageName)) {
+                                Toast.makeText(this, "Не удалось запустить ${app.label}", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onOpenAllApps = { currentRoute = ScreenRoute.APP_DRAWER },
+                        onOpenSettings = { currentRoute = ScreenRoute.SETTINGS },
+                        onOpenTvSettings = {
+                            if (!tvSettingsHelper.openSystemSettings()) {
+                                Toast.makeText(this, "Системные настройки недоступны", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
+
+                    ScreenRoute.APP_DRAWER -> AppDrawerScreen(
+                        apps = installedApps,
+                        dockPackages = dockPackageNames,
+                        accentColor = Color(settings.accentColorHex),
+                        onLaunchApp = { app -> appRepository.launchApp(app.packageName) },
+                        onToggleDock = { app -> toggleDock(app.packageName) },
+                        onBack = { currentRoute = ScreenRoute.HOME }
+                    )
+
+                    ScreenRoute.SETTINGS -> SettingsScreen(
+                        settings = settings,
+                        installedApps = installedApps,
+                        dockPackages = dockPackageNames,
+                        onToggleDockApp = { pkg -> toggleDock(pkg) },
+                        onUpdateSettings = { transform ->
+                            scope.launch { settingsRepository.updateSettings(transform) }
+                        },
+                        onPickCustomWallpaper = {
+                            wallpaperPickerLauncher.launch(arrayOf("image/*"))
+                        },
+                        onResetWallpaper = {
+                            wallpaperHelper.clearCustomWallpaper(settings.customWallpaperPath)
+                            scope.launch {
+                                settingsRepository.updateSettings { it.copy(customWallpaperPath = null) }
+                            }
+                        },
+                        onRefreshWeather = {
+                            scope.launch { refreshWeatherNow() }
+                        },
+                        onRequestLocationWeather = {
+                            locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        },
+                        onOpenTvSettings = { tvSettingsHelper.openSystemSettings() },
+                        onOpenWifiSettings = { tvSettingsHelper.openWifiSettings() },
+                        onOpenAppsSettings = { tvSettingsHelper.openAppsSettings() },
+                        onOpenDeviceInfo = { tvSettingsHelper.openDeviceInfoSettings() },
+                        onSetHomeLauncher = { tvSettingsHelper.openHomeLauncherPicker() },
+                        onResetAllSettings = {
+                            scope.launch { settingsRepository.resetAll() }
+                        },
+                        onBack = { currentRoute = ScreenRoute.HOME }
+                    )
+                }
+
+                if (showHomeDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showHomeDialog = false },
+                        title = { Text("Назначить VAL STUDIO TV домашним экраном") },
+                        text = {
+                            Text(
+                                "Чтобы лаунчер открывался автоматически при включении телевизора и по кнопке Home, выберите VAL STUDIO TV в системном диалоге выбора домашнего приложения."
+                            )
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                showHomeDialog = false
+                                scope.launch {
+                                    settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
+                                }
+                                tvSettingsHelper.openHomeLauncherPicker()
+                            }) {
+                                Text("Выбрать")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = {
+                                showHomeDialog = false
+                                scope.launch {
+                                    settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
+                                }
+                            }) {
+                                Text("Позже")
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Home button pressed while the launcher is already running (singleTask).
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            routeState.value = ScreenRoute.HOME
+        }
+    }
+
+    private fun enableImmersiveTvMode() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.hide(WindowInsetsCompat.Type.systemBars())
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+}
