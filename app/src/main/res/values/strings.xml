@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VAL STUDIO TV</string>
+    <string name="home_setup_title">Назначить VAL STUDIO TV домашним экраном</string>
+    <string name="home_setup_desc">Чтобы лаунчер открывался автоматически после включения телевизора и по кнопке Home, выберите VAL STUDIO TV в системных настройках домашнего экрана.</string>
+</resources>
