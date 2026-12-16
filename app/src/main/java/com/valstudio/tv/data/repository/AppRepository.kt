@@ -64,7 +64,7 @@ class AppRepository(private val context: Context) {
                 appMap[pkg] = AppInfo(
                     packageName = pkg,
                     label = info.loadLabel(pm).toString(),
-                    icon = runCatching { info.loadBanner(pm) ?: info.loadIcon(pm) }.getOrNull(),
+                    icon = runCatching { info.activityInfo.loadBanner(pm) ?: info.loadIcon(pm) }.getOrNull(),
                     isTvApp = true
                 )
             }
