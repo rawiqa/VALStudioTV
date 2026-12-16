@@ -4,6 +4,14 @@
   <img src="docs/cover.webp" alt="VAL STUDIO TV — лаунчер для Android TV" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://github.com/rawiqa/VALStudioTV/releases/download/v1.0.1/VALStudioTV-1.0.1.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%D0%A1%D0%9A%D0%90%D0%A7%D0%90%D0%A2%D0%AC%20APK-v1.0.1-E50914?style=for-the-badge&logo=android&logoColor=white&labelColor=1a1a1a" alt="Скачать APK" height="64">
+  </a>
+</p>
+
+<p align="center"><sub>Android 6.0+ · 1.4 МБ · <a href="https://github.com/rawiqa/VALStudioTV/releases/latest">все релизы</a></sub></p>
+
 [![Build APK](https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml/badge.svg)](https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B-3DDC84)
