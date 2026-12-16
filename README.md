@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rawiqa/VALStudioTV/releases/download/v1.0.1/VALStudioTV-1.0.1.apk">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%D0%A1%D0%9A%D0%90%D0%A7%D0%90%D0%A2%D0%AC%20APK-v1.0.1-E50914?style=for-the-badge&logo=android&logoColor=white&labelColor=1a1a1a" alt="Скачать APK" height="64">
+  <a href="https://github.com/rawiqa/VALStudioTV/releases/latest/download/VALStudioTV.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20%D0%A1%D0%9A%D0%90%D0%A7%D0%90%D0%A2%D0%AC%20APK-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D1%8F%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F-E50914?style=for-the-badge&logo=android&logoColor=white&labelColor=1a1a1a" alt="Скачать APK" height="64">
   </a>
 </p>
 
