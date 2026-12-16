@@ -1,5 +1,9 @@
 # VAL STUDIO TV
 
+<p align="center">
+  <img src="docs/cover.webp" alt="VAL STUDIO TV — лаунчер для Android TV" width="100%">
+</p>
+
 [![Build APK](https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml/badge.svg)](https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B-3DDC84)
