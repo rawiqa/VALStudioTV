@@ -1,5 +1,9 @@
 package com.valstudio.tv.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -26,11 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.valstudio.tv.BuildConfig
+import com.valstudio.tv.R
 import com.valstudio.tv.data.model.AppInfo
 import com.valstudio.tv.data.model.ClockFont
 import com.valstudio.tv.data.model.ClockPosition
@@ -45,7 +53,8 @@ private enum class SettingsSection(val title: String) {
     DOCK("Панель приложений"),
     INDICATORS("Системные индикаторы"),
     TV_SETTINGS("Настройки телевизора"),
-    SYSTEM("Система")
+    SYSTEM("Система"),
+    ABOUT("О приложении")
 }
 
 @Composable
@@ -69,6 +78,7 @@ fun SettingsScreen(
 ) {
     var activeSection by remember { mutableStateOf(SettingsSection.APPEARANCE) }
     val accent = Color(settings.accentColorHex)
+    val context = LocalContext.current
 
     Row(
         modifier = Modifier
@@ -375,6 +385,63 @@ fun SettingsScreen(
                         onClick = onResetAllSettings
                     )
                 }
+
+                SettingsSection.ABOUT -> {
+                    Text(
+                        text = "VAL STUDIO TV",
+                        color = Color.White,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Лаунчер для Android TV · версия ${BuildConfig.VERSION_NAME}",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 14.sp
+                    )
+                    Text(
+                        text = "Автор и разработчик",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 10.dp)
+                    )
+                    Text(
+                        text = "Александр Митин",
+                        color = Color.White,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    TvLinkItem(
+                        title = "GitHub",
+                        value = "github.com/rawiqa/VALStudioTV",
+                        accentColor = accent,
+                        showGithubLogo = true,
+                        onClick = { openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)), GITHUB_URL) }
+                    )
+                    TvLinkItem(
+                        title = "Почта",
+                        value = EMAIL,
+                        accentColor = accent,
+                        onClick = {
+                            openExternal(
+                                context,
+                                Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$EMAIL")),
+                                EMAIL
+                            )
+                        }
+                    )
+                    TvLinkItem(
+                        title = "Telegram",
+                        value = "t.me/rawiqa",
+                        accentColor = accent,
+                        onClick = { openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)), TELEGRAM_URL) }
+                    )
+                    Text(
+                        text = "Идеи, ошибки и пожелания — пишите на почту или в Telegram. Лицензия MIT.",
+                        color = Color(0xFF64748B),
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
             }
         }
     }
@@ -440,5 +507,58 @@ private fun TvActionItem(
         if (value.isNotEmpty()) {
             Text(text = value, color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+private const val GITHUB_URL = "https://github.com/rawiqa/VALStudioTV"
+private const val TELEGRAM_URL = "https://t.me/rawiqa"
+private const val EMAIL = "rawiqa@gmail.com"
+
+private fun openExternal(context: android.content.Context, intent: Intent, fallbackText: String) {
+    try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: Exception) {
+        // На многих телевизорах нет браузера или почтового клиента — просто показываем адрес.
+        Toast.makeText(context, fallbackText, Toast.LENGTH_LONG).show()
+    }
+}
+
+@Composable
+private fun TvLinkItem(
+    title: String,
+    value: String,
+    accentColor: Color,
+    showGithubLogo: Boolean = false,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) accentColor else Color.White.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(14.dp)
+            )
+            .background(if (focused) Color.White.copy(alpha = 0.09f) else Color(0xFF161F30))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (showGithubLogo) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_github),
+                    contentDescription = "GitHub",
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+            Text(text = title, color = Color.White, fontSize = 15.sp)
+        }
+        Text(text = value, color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }

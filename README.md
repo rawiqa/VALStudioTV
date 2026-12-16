@@ -87,6 +87,16 @@ app/src/main/java/com/valstudio/tv/
 
 Планы и история изменений: [CHANGELOG.md](CHANGELOG.md).
 
+## Автор и контакты
+
+**Автор и разработчик — Александр Митин.**
+
+- <img src="https://cdn.simpleicons.org/github/ffffff" width="16" height="16" alt="GitHub"> GitHub: [rawiqa/VALStudioTV](https://github.com/rawiqa/VALStudioTV)
+- ✉️ Почта: [rawiqa@gmail.com](mailto:rawiqa@gmail.com)
+- ✈️ Telegram: [@rawiqa](https://t.me/rawiqa)
+
+Эти же контакты есть в самом приложении: Настройки → «О приложении».
+
 ## Лицензия
 
 [MIT](LICENSE)
