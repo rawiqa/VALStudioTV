@@ -9,22 +9,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.valstudio.tv.data.model.AppInfo
 import com.valstudio.tv.data.model.ClockPosition
 import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.data.model.NetworkState
-import com.valstudio.tv.data.model.SantaPosition
-import com.valstudio.tv.data.model.WallpaperPreset
 import com.valstudio.tv.data.model.WeatherState
 import com.valstudio.tv.ui.components.AppDock
 import com.valstudio.tv.ui.components.ClockWidget
 import com.valstudio.tv.ui.components.NetworkStatus
-import com.valstudio.tv.ui.components.SantaWidget
+import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.WeatherWidget
-import java.io.File
 
 @Composable
 fun HomeScreen(
@@ -40,37 +35,19 @@ fun HomeScreen(
     val accent = Color(settings.accentColorHex)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        val customPath = settings.customWallpaperPath
-        if (!customPath.isNullOrBlank() && File(customPath).exists()) {
-            AsyncImage(
-                model = File(customPath),
-                contentDescription = "Обои рабочего стола",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            val gradientColors = when (settings.wallpaperPreset) {
-                WallpaperPreset.NORDIC_NIGHT -> listOf(Color(0xFF0A1324), Color(0xFF14243B), Color(0xFF080D17))
-                WallpaperPreset.OBSIDIAN_WAVES -> listOf(Color(0xFF0B0D12), Color(0xFF1A1F29), Color(0xFF090A0E))
-                WallpaperPreset.ALPINE_SUNSET -> listOf(Color(0xFF0F1B33), Color(0xFF28283E), Color(0xFF0B101D))
-                WallpaperPreset.MINIMAL_ARCH -> listOf(Color(0xFF14181F), Color(0xFF232933), Color(0xFF0C0F14))
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Brush.verticalGradient(gradientColors))
-            )
-        }
+        SeasonalWallpaper(settings)
 
+        // лёгкие затемнения сверху и снизу, чтобы текст и панель читались на любых обоях
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color.Black.copy(alpha = 0.25f),
-                            Color.Black.copy(alpha = 0.15f),
-                            Color.Black.copy(alpha = 0.55f)
+                            Color.Black.copy(alpha = 0.28f),
+                            Color.Black.copy(alpha = 0.04f),
+                            Color.Black.copy(alpha = 0.10f),
+                            Color.Black.copy(alpha = 0.50f)
                         )
                     )
                 )
@@ -115,25 +92,6 @@ fun HomeScreen(
                 .then(clockPadding)
         )
 
-        val santaAlignment = when (settings.santaPosition) {
-            SantaPosition.BOTTOM_RIGHT -> Alignment.BottomEnd
-            SantaPosition.TOP_RIGHT -> Alignment.TopEnd
-            SantaPosition.BOTTOM_LEFT -> Alignment.BottomStart
-        }
-
-        val santaPadding = when (settings.santaPosition) {
-            SantaPosition.BOTTOM_RIGHT -> Modifier.padding(end = 36.dp, bottom = 136.dp)
-            SantaPosition.TOP_RIGHT -> Modifier.padding(end = 44.dp, top = 96.dp)
-            SantaPosition.BOTTOM_LEFT -> Modifier.padding(start = 36.dp, bottom = 136.dp)
-        }
-
-        SantaWidget(
-            visible = settings.showSanta,
-            modifier = Modifier
-                .align(santaAlignment)
-                .then(santaPadding)
-        )
-
         AppDock(
             dockApps = dockApps,
             iconSizeDp = settings.dockIconSizeDp,
@@ -145,7 +103,7 @@ fun HomeScreen(
             onOpenTvSettings = onOpenTvSettings,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 28.dp, start = 32.dp, end = 32.dp)
+                .padding(bottom = 24.dp, start = 32.dp, end = 32.dp)
         )
     }
 }

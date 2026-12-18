@@ -237,6 +237,7 @@ class MainActivity : ComponentActivity() {
                     )
 
                     ScreenRoute.APP_DRAWER -> AppDrawerScreen(
+                        settings = settings,
                         apps = installedApps,
                         dockPackages = dockPackageNames,
                         accentColor = Color(settings.accentColorHex),

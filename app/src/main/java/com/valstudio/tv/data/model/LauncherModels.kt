@@ -22,17 +22,12 @@ enum class ClockPosition(val label: String) {
     RIGHT("Справа")
 }
 
-enum class SantaPosition(val label: String) {
-    BOTTOM_RIGHT("Справа снизу"),
-    TOP_RIGHT("Справа сверху"),
-    BOTTOM_LEFT("Слева снизу")
-}
-
 enum class WallpaperPreset(val id: String, val title: String) {
-    NORDIC_NIGHT("nordic_night", "Северное сияние"),
-    OBSIDIAN_WAVES("obsidian_waves", "Обсидиан и титан"),
-    ALPINE_SUNSET("alpine_sunset", "Альпийский закат"),
-    MINIMAL_ARCH("minimal_arch", "Минимализм у океана")
+    AUTO("auto", "Авто — по времени года"),
+    WINTER("winter", "Зима"),
+    SPRING("spring", "Весна"),
+    SUMMER("summer", "Лето"),
+    AUTUMN("autumn", "Осень")
 }
 
 data class AppInfo(
@@ -75,9 +70,7 @@ data class LauncherSettings(
     val dockOpacity: Float = 0.42f,
     val showWifiIndicator: Boolean = true,
     val showVpnIndicator: Boolean = true,
-    val showSanta: Boolean = true,
-    val santaPosition: SantaPosition = SantaPosition.BOTTOM_RIGHT,
-    val wallpaperPreset: WallpaperPreset = WallpaperPreset.NORDIC_NIGHT,
+    val wallpaperPreset: WallpaperPreset = WallpaperPreset.AUTO,
     val customWallpaperPath: String? = null,
     val accentColorHex: Long = 0xFF38BDF8,
     val homeSetupPromptDismissed: Boolean = false,

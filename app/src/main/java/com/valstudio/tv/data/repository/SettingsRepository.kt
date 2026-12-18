@@ -13,7 +13,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.valstudio.tv.data.model.ClockFont
 import com.valstudio.tv.data.model.ClockPosition
 import com.valstudio.tv.data.model.LauncherSettings
-import com.valstudio.tv.data.model.SantaPosition
 import com.valstudio.tv.data.model.WallpaperPreset
 import com.valstudio.tv.data.model.WeatherState
 import kotlinx.coroutines.flow.Flow
@@ -48,8 +47,6 @@ class SettingsRepository(private val context: Context) {
 
         val SHOW_WIFI = booleanPreferencesKey("show_wifi")
         val SHOW_VPN = booleanPreferencesKey("show_vpn")
-        val SHOW_SANTA = booleanPreferencesKey("show_santa")
-        val SANTA_POS = stringPreferencesKey("santa_pos")
 
         val WALLPAPER_PRESET = stringPreferencesKey("wallpaper_preset")
         val CUSTOM_WALLPAPER = stringPreferencesKey("custom_wallpaper")
@@ -77,9 +74,7 @@ class SettingsRepository(private val context: Context) {
             dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
             showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
             showVpnIndicator = prefs[Keys.SHOW_VPN] ?: true,
-            showSanta = prefs[Keys.SHOW_SANTA] ?: true,
-            santaPosition = prefs[Keys.SANTA_POS]?.let { runCatching { SantaPosition.valueOf(it) }.getOrNull() } ?: SantaPosition.BOTTOM_RIGHT,
-            wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.NORDIC_NIGHT,
+            wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.AUTO,
             customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
             accentColorHex = prefs[Keys.ACCENT_COLOR] ?: 0xFF38BDF8,
             homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false,
@@ -118,9 +113,7 @@ class SettingsRepository(private val context: Context) {
                 dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
                 showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
                 showVpnIndicator = prefs[Keys.SHOW_VPN] ?: true,
-                showSanta = prefs[Keys.SHOW_SANTA] ?: true,
-                santaPosition = prefs[Keys.SANTA_POS]?.let { runCatching { SantaPosition.valueOf(it) }.getOrNull() } ?: SantaPosition.BOTTOM_RIGHT,
-                wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.NORDIC_NIGHT,
+                wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.AUTO,
                 customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
                 accentColorHex = prefs[Keys.ACCENT_COLOR] ?: 0xFF38BDF8,
                 homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false,
@@ -143,8 +136,6 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.DOCK_OPACITY] = next.dockOpacity
             prefs[Keys.SHOW_WIFI] = next.showWifiIndicator
             prefs[Keys.SHOW_VPN] = next.showVpnIndicator
-            prefs[Keys.SHOW_SANTA] = next.showSanta
-            prefs[Keys.SANTA_POS] = next.santaPosition.name
             prefs[Keys.WALLPAPER_PRESET] = next.wallpaperPreset.name
             if (next.customWallpaperPath != null) {
                 prefs[Keys.CUSTOM_WALLPAPER] = next.customWallpaperPath

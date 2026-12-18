@@ -1,6 +1,7 @@
 package com.valstudio.tv.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,9 +47,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.valstudio.tv.data.model.AppInfo
+import com.valstudio.tv.data.model.LauncherSettings
+import com.valstudio.tv.ui.components.SeasonalWallpaper
+import com.valstudio.tv.ui.components.glass
+import androidx.compose.ui.graphics.Brush
 
 @Composable
 fun AppDrawerScreen(
+    settings: LauncherSettings,
     apps: List<AppInfo>,
     dockPackages: List<String>,
     accentColor: Color,
@@ -56,11 +62,19 @@ fun AppDrawerScreen(
     onToggleDock: (AppInfo) -> Unit,
     onBack: () -> Unit
 ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+    SeasonalWallpaper(settings)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.45f))))
+    )
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A0E17))
-            .padding(horizontal = 44.dp, vertical = 32.dp)
+            .padding(horizontal = 40.dp, vertical = 28.dp)
+            .glass(RoundedCornerShape(32.dp), 0.5f)
+            .padding(horizontal = 36.dp, vertical = 26.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -79,7 +93,7 @@ fun AppDrawerScreen(
                             color = if (backFocused) accentColor else Color.White.copy(alpha = 0.14f),
                             shape = RoundedCornerShape(14.dp)
                         )
-                        .background(Color(0xFF151C2C))
+                        .background(Color.White.copy(alpha = 0.14f))
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -111,7 +125,7 @@ fun AppDrawerScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 168.dp),
+            columns = GridCells.Fixed(5),
             contentPadding = PaddingValues(bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
@@ -128,6 +142,7 @@ fun AppDrawerScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -140,7 +155,7 @@ private fun AppGridCard(
 ) {
     var launchFocused by remember { mutableStateOf(false) }
     var favFocused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(targetValue = if (launchFocused) 1.04f else 1f, label = "cardScale")
+    val scale by animateFloatAsState(targetValue = if (launchFocused) 1.06f else 1f, animationSpec = spring(dampingRatio = 0.65f), label = "cardScale")
     val bitmap = remember(app.packageName) {
         app.icon?.let { runCatching { it.toBitmap(128, 128).asImageBitmap() }.getOrNull() }
     }
@@ -149,7 +164,7 @@ private fun AppGridCard(
         modifier = Modifier
             .scale(scale)
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF131A28))
+            .background(Color.White.copy(alpha = if (launchFocused) 0.22f else 0.10f))
             .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(20.dp))
             .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally

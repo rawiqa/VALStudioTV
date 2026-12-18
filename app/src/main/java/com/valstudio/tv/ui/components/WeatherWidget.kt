@@ -43,9 +43,7 @@ fun WeatherWidget(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0x660F172A))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(18.dp))
+            .glass(RoundedCornerShape(18.dp), 0.5f)
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

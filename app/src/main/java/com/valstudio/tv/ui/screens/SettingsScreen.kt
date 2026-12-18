@@ -58,7 +58,6 @@ import com.valstudio.tv.data.model.AppInfo
 import com.valstudio.tv.data.model.ClockFont
 import com.valstudio.tv.data.model.ClockPosition
 import com.valstudio.tv.data.model.LauncherSettings
-import com.valstudio.tv.data.model.SantaPosition
 import com.valstudio.tv.data.model.WallpaperPreset
 
 private enum class SettingsSection(val title: String) {
@@ -189,23 +188,7 @@ fun SettingsScreen(
                         onClick = onResetWallpaper
                     )
                     TvActionItem(
-                        title = "Дед Мороз на главном экране",
-                        value = if (settings.showSanta) "Включён" else "Отключён",
-                        accentColor = accent,
-                        onClick = { onUpdateSettings { it.copy(showSanta = !it.showSanta) } }
-                    )
-                    TvActionItem(
-                        title = "Положение Деда Мороза",
-                        value = settings.santaPosition.label,
-                        accentColor = accent,
-                        onClick = {
-                            val entries = SantaPosition.entries
-                            val next = entries[(entries.indexOf(settings.santaPosition) + 1) % entries.size]
-                            onUpdateSettings { it.copy(santaPosition = next) }
-                        }
-                    )
-                    TvActionItem(
-                        title = "Прозрачность нижней панели",
+                        title = "Плотность стеклянной панели",
                         value = "${(settings.dockOpacity * 100).toInt()}%",
                         accentColor = accent,
                         onClick = {
