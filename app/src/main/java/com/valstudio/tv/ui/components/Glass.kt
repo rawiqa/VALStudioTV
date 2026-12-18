@@ -7,6 +7,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
 
 /** Стеклянная плашка: тёмная подложка для читаемости, светлый градиент и блик по краю. */
 fun Modifier.glass(shape: Shape, strength: Float = 0.42f): Modifier = this
