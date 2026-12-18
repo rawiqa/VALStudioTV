@@ -16,6 +16,7 @@ import java.net.URLEncoder
 data class CityOption(
     val name: String,
     val country: String,
+    val region: String = "",
     val latitude: Double,
     val longitude: Double
 )
@@ -62,7 +63,7 @@ class WeatherRepository(private val context: Context) {
         runCatching {
             val encoded = URLEncoder.encode(query.trim(), "UTF-8")
             val urlStr =
-                "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=6&language=ru&format=json"
+                "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=10&language=ru&format=json"
             val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8000
                 readTimeout = 8000
@@ -78,6 +79,7 @@ class WeatherRepository(private val context: Context) {
                                 CityOption(
                                     name = item.getString("name"),
                                     country = item.optString("country", ""),
+                                    region = item.optString("admin1", ""),
                                     latitude = item.getDouble("latitude"),
                                     longitude = item.getDouble("longitude")
                                 )

@@ -31,6 +31,8 @@ import com.valstudio.tv.data.repository.AppRepository
 import com.valstudio.tv.data.repository.SettingsRepository
 import com.valstudio.tv.data.repository.WeatherRepository
 import com.valstudio.tv.data.system.NetworkStatusMonitor
+import com.valstudio.tv.data.update.AppUpdater
+import com.valstudio.tv.data.update.UpdateState
 import com.valstudio.tv.data.system.TvSystemSettingsHelper
 import com.valstudio.tv.data.system.WallpaperManagerHelper
 import com.valstudio.tv.ui.screens.AppDrawerScreen
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var settingsRepository: SettingsRepository
     private lateinit var appRepository: AppRepository
     private lateinit var weatherRepository: WeatherRepository
+    private lateinit var appUpdater: AppUpdater
     private lateinit var networkMonitor: NetworkStatusMonitor
     private lateinit var wallpaperHelper: WallpaperManagerHelper
     private lateinit var tvSettingsHelper: TvSystemSettingsHelper
@@ -60,6 +63,7 @@ class MainActivity : ComponentActivity() {
         settingsRepository = SettingsRepository(applicationContext)
         appRepository = AppRepository(applicationContext)
         weatherRepository = WeatherRepository(applicationContext)
+        appUpdater = AppUpdater(applicationContext)
         networkMonitor = NetworkStatusMonitor(applicationContext)
         wallpaperHelper = WallpaperManagerHelper(applicationContext)
         tvSettingsHelper = TvSystemSettingsHelper(applicationContext)
@@ -76,6 +80,8 @@ class MainActivity : ComponentActivity() {
             var currentRoute by routeState
             var weatherState by remember { mutableStateOf(WeatherState()) }
             var showHomeDialog by remember { mutableStateOf(false) }
+            var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
+            var showUpdateDialog by remember { mutableStateOf(false) }
 
             val wallpaperPickerLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.OpenDocument()
@@ -137,6 +143,49 @@ class MainActivity : ComponentActivity() {
                     refreshWeatherNow()
                     delay(30 * 60 * 1000L)
                 }
+            }
+
+            fun checkForUpdate(announce: Boolean) {
+                val busy = updateState is UpdateState.Checking ||
+                    updateState is UpdateState.Downloading ||
+                    updateState is UpdateState.Installing
+                if (busy) return
+                scope.launch {
+                    updateState = UpdateState.Checking
+                    appUpdater.checkForUpdate()
+                        .onSuccess { info ->
+                            if (info == null) {
+                                updateState = UpdateState.UpToDate(BuildConfig.VERSION_NAME)
+                            } else {
+                                updateState = UpdateState.Available(info)
+                                if (announce) showUpdateDialog = true
+                            }
+                        }
+                        .onFailure {
+                            updateState = UpdateState.Error("Не удалось проверить (нет связи с GitHub)")
+                        }
+                }
+            }
+
+            fun installUpdate(info: com.valstudio.tv.data.update.UpdateInfo) {
+                scope.launch {
+                    Toast.makeText(this@MainActivity, "Скачиваю обновление ${info.versionName}…", Toast.LENGTH_SHORT).show()
+                    updateState = UpdateState.Downloading(0)
+                    appUpdater.downloadAndInstall(info) { percent ->
+                        updateState = UpdateState.Downloading(percent)
+                    }.onSuccess {
+                        updateState = UpdateState.Installing
+                    }.onFailure { error ->
+                        updateState = UpdateState.Error(error.message ?: "Не удалось установить обновление")
+                    }
+                }
+            }
+
+            // Look for a new release a few seconds after launch, without blocking the home screen.
+            LaunchedEffect(Unit) {
+                delay(4000)
+                val saved = settingsRepository.settingsFlow.first()
+                if (saved.autoUpdateCheck) checkForUpdate(announce = true)
             }
 
             val dockApps = remember(installedApps, settings.dockPackages) {
@@ -227,7 +276,39 @@ class MainActivity : ComponentActivity() {
                         onResetAllSettings = {
                             scope.launch { settingsRepository.resetAll() }
                         },
+                        updateState = updateState,
+                        onCheckUpdate = { checkForUpdate(announce = false) },
+                        onInstallUpdate = {
+                            (updateState as? UpdateState.Available)?.let { installUpdate(it.info) }
+                        },
+                        onSearchCities = { query -> weatherRepository.searchCities(query) },
                         onBack = { currentRoute = ScreenRoute.HOME }
+                    )
+                }
+
+                val availableUpdate = updateState as? UpdateState.Available
+                if (showUpdateDialog && availableUpdate != null) {
+                    AlertDialog(
+                        onDismissRequest = { showUpdateDialog = false },
+                        title = { Text("Доступно обновление ${availableUpdate.info.versionName}") },
+                        text = {
+                            Text(
+                                "Сейчас установлена версия ${BuildConfig.VERSION_NAME}. Скачать и установить новую? Загрузка займёт меньше минуты, потом Android попросит подтвердить установку."
+                            )
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                showUpdateDialog = false
+                                installUpdate(availableUpdate.info)
+                            }) {
+                                Text("Обновить")
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showUpdateDialog = false }) {
+                                Text("Позже")
+                            }
+                        }
                     )
                 }
 

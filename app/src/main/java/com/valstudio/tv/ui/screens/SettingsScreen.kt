@@ -21,7 +21,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.valstudio.tv.data.repository.CityOption
+import com.valstudio.tv.data.update.UpdateState
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +69,7 @@ private enum class SettingsSection(val title: String) {
     INDICATORS("Системные индикаторы"),
     TV_SETTINGS("Настройки телевизора"),
     SYSTEM("Система"),
+    UPDATE("Обновление приложения"),
     ABOUT("О приложении")
 }
 
@@ -74,11 +90,16 @@ fun SettingsScreen(
     onOpenDeviceInfo: () -> Unit,
     onSetHomeLauncher: () -> Unit,
     onResetAllSettings: () -> Unit,
+    updateState: UpdateState,
+    onCheckUpdate: () -> Unit,
+    onInstallUpdate: () -> Unit,
+    onSearchCities: suspend (String) -> List<CityOption>,
     onBack: () -> Unit
 ) {
     var activeSection by remember { mutableStateOf(SettingsSection.APPEARANCE) }
     val accent = Color(settings.accentColorHex)
     val context = LocalContext.current
+    var showCitySearch by remember { mutableStateOf(false) }
 
     Row(
         modifier = Modifier
@@ -249,6 +270,12 @@ fun SettingsScreen(
 
                 SettingsSection.WEATHER -> {
                     TvActionItem(
+                        title = "Найти свой город",
+                        value = "Сейчас: ${settings.weatherCity}",
+                        accentColor = accent,
+                        onClick = { showCitySearch = true }
+                    )
+                    TvActionItem(
                         title = "Виджет погоды",
                         value = if (settings.showWeather) "Включён" else "Отключён",
                         accentColor = accent,
@@ -386,6 +413,50 @@ fun SettingsScreen(
                     )
                 }
 
+                SettingsSection.UPDATE -> {
+                    TvActionItem(
+                        title = "Установленная версия",
+                        value = BuildConfig.VERSION_NAME,
+                        accentColor = accent,
+                        onClick = {}
+                    )
+                    val statusText = when (updateState) {
+                        UpdateState.Idle -> "Нажмите для проверки"
+                        UpdateState.Checking -> "Проверяем…"
+                        is UpdateState.UpToDate -> "У вас последняя версия"
+                        is UpdateState.Available -> "Доступна ${updateState.info.versionName}"
+                        is UpdateState.Downloading -> "Загрузка ${updateState.percent}%"
+                        UpdateState.Installing -> "Установка…"
+                        is UpdateState.Error -> updateState.message
+                    }
+                    TvActionItem(
+                        title = "Проверить обновления",
+                        value = statusText,
+                        accentColor = accent,
+                        onClick = onCheckUpdate
+                    )
+                    if (updateState is UpdateState.Available) {
+                        TvActionItem(
+                            title = "Обновить до версии ${updateState.info.versionName}",
+                            value = "Скачать и установить",
+                            accentColor = accent,
+                            onClick = onInstallUpdate
+                        )
+                    }
+                    TvActionItem(
+                        title = "Проверять обновления при запуске",
+                        value = if (settings.autoUpdateCheck) "Вкл" else "Выкл",
+                        accentColor = accent,
+                        onClick = { onUpdateSettings { it.copy(autoUpdateCheck = !it.autoUpdateCheck) } }
+                    )
+                    Text(
+                        text = "Обновление скачивается с GitHub (раздел Releases). В конце Android покажет окно установки — нажмите «Установить». Если система спросит разрешение на установку из этого приложения, включите его один раз. Настройки лаунчера при обновлении сохраняются.",
+                        color = Color(0xFF64748B),
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+
                 SettingsSection.ABOUT -> {
                     Text(
                         text = "VAL STUDIO TV",
@@ -444,6 +515,20 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showCitySearch) {
+        CitySearchDialog(
+            accentColor = accent,
+            onSearch = onSearchCities,
+            onSelect = { city ->
+                onUpdateSettings {
+                    it.copy(weatherCity = city.name, weatherLat = city.latitude, weatherLon = city.longitude)
+                }
+                showCitySearch = false
+            },
+            onDismiss = { showCitySearch = false }
+        )
     }
 }
 
@@ -560,5 +645,110 @@ private fun TvLinkItem(
             Text(text = title, color = Color.White, fontSize = 15.sp)
         }
         Text(text = value, color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+private fun CitySearchDialog(
+    accentColor: Color,
+    onSearch: suspend (String) -> List<CityOption>,
+    onSelect: (CityOption) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<CityOption>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(query) {
+        if (query.trim().length < 2) {
+            results = emptyList()
+            searched = false
+            loading = false
+            return@LaunchedEffect
+        }
+        loading = true
+        delay(450)
+        results = onSearch(query)
+        searched = true
+        loading = false
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            focusRequester.requestFocus()
+        } catch (e: IllegalStateException) {
+            // The field is not attached yet; the user can focus it manually.
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Column(
+            modifier = Modifier
+                .width(680.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFF111827))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                .padding(26.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Поиск города",
+                color = Color.White,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Начните вводить название (от 2 букв). Когда найдёте нужный город — выберите его из списка.",
+                color = Color(0xFF94A3B8),
+                fontSize = 13.sp
+            )
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+                placeholder = { Text("Например: Ухта", color = Color(0xFF64748B)) },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.moveFocus(FocusDirection.Down) }),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedBorderColor = accentColor,
+                    unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
+                    cursorColor = accentColor
+                )
+            )
+            when {
+                loading -> Text("Ищем…", color = Color(0xFF94A3B8), fontSize = 14.sp)
+                searched && results.isEmpty() -> Text(
+                    "Ничего не найдено. Попробуйте другое написание.",
+                    color = Color(0xFF94A3B8),
+                    fontSize = 14.sp
+                )
+            }
+            results.forEach { city ->
+                val details = listOf(city.region, city.country).filter { it.isNotBlank() }.joinToString(", ")
+                TvActionItem(
+                    title = city.name,
+                    value = details,
+                    accentColor = accentColor,
+                    onClick = { onSelect(city) }
+                )
+            }
+            TvActionItem(
+                title = "Закрыть",
+                value = "",
+                accentColor = accentColor,
+                onClick = onDismiss
+            )
+        }
     }
 }

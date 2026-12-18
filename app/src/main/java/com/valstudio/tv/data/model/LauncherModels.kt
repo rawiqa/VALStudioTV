@@ -80,5 +80,6 @@ data class LauncherSettings(
     val wallpaperPreset: WallpaperPreset = WallpaperPreset.NORDIC_NIGHT,
     val customWallpaperPath: String? = null,
     val accentColorHex: Long = 0xFF38BDF8,
-    val homeSetupPromptDismissed: Boolean = false
+    val homeSetupPromptDismissed: Boolean = false,
+    val autoUpdateCheck: Boolean = true
 )

@@ -55,6 +55,7 @@ class SettingsRepository(private val context: Context) {
         val CUSTOM_WALLPAPER = stringPreferencesKey("custom_wallpaper")
         val ACCENT_COLOR = longPreferencesKey("accent_color")
         val HOME_PROMPT_DISMISSED = booleanPreferencesKey("home_prompt_dismissed")
+        val AUTO_UPDATE = booleanPreferencesKey("auto_update_check")
     }
 
     val settingsFlow: Flow<LauncherSettings> = context.dataStore.data.map { prefs ->
@@ -81,7 +82,8 @@ class SettingsRepository(private val context: Context) {
             wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.NORDIC_NIGHT,
             customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
             accentColorHex = prefs[Keys.ACCENT_COLOR] ?: 0xFF38BDF8,
-            homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false
+            homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false,
+            autoUpdateCheck = prefs[Keys.AUTO_UPDATE] ?: true
         )
     }
 
@@ -121,7 +123,8 @@ class SettingsRepository(private val context: Context) {
                 wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.NORDIC_NIGHT,
                 customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
                 accentColorHex = prefs[Keys.ACCENT_COLOR] ?: 0xFF38BDF8,
-                homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false
+                homeSetupPromptDismissed = prefs[Keys.HOME_PROMPT_DISMISSED] ?: false,
+            autoUpdateCheck = prefs[Keys.AUTO_UPDATE] ?: true
             )
             val next = transform(current)
             prefs[Keys.CLOCK_SIZE] = next.clockSizeSp
@@ -150,6 +153,7 @@ class SettingsRepository(private val context: Context) {
             }
             prefs[Keys.ACCENT_COLOR] = next.accentColorHex
             prefs[Keys.HOME_PROMPT_DISMISSED] = next.homeSetupPromptDismissed
+            prefs[Keys.AUTO_UPDATE] = next.autoUpdateCheck
         }
     }
 
