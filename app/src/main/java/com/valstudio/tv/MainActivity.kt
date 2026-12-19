@@ -214,10 +214,43 @@ class MainActivity : ComponentActivity() {
             }
 
             // Look for a new release a few seconds after launch, without blocking the home screen.
+            // При включении ТВ сеть часто поднимается не сразу, поэтому ждём интернет и повторяем попытки.
+            var autoCheckDone by remember { mutableStateOf(false) }
+            var autoChecking by remember { mutableStateOf(false) }
+
+            suspend fun autoCheckUpdates() {
+                if (autoCheckDone || autoChecking) return
+                autoChecking = true
+                try {
+                    val saved = settingsRepository.settingsFlow.first()
+                    if (!saved.autoUpdateCheck) {
+                        autoCheckDone = true
+                        return
+                    }
+                    repeat(4) {
+                        checkForUpdate(announce = true)
+                        delay(300)
+                        while (updateState is UpdateState.Checking) delay(300)
+                        if (updateState !is UpdateState.Error) {
+                            autoCheckDone = true
+                            return
+                        }
+                        delay(20_000)
+                    }
+                } finally {
+                    autoChecking = false
+                }
+            }
+
+            LaunchedEffect(networkState.hasInternet) {
+                if (networkState.hasInternet) {
+                    delay(3000)
+                    autoCheckUpdates()
+                }
+            }
             LaunchedEffect(Unit) {
-                delay(4000)
-                val saved = settingsRepository.settingsFlow.first()
-                if (saved.autoUpdateCheck) checkForUpdate(announce = true)
+                delay(20_000)
+                autoCheckUpdates()
             }
 
             val dockApps = remember(installedApps, settings.dockPackages) {

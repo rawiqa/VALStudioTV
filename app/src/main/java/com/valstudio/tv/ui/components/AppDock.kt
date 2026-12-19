@@ -3,6 +3,7 @@ package com.valstudio.tv.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.valstudio.tv.data.model.AppInfo
+import kotlinx.coroutines.delay
 
 private val TileShape = RoundedCornerShape(22.dp)
 private val IconShape = RoundedCornerShape(16.dp)
@@ -81,12 +85,13 @@ fun AppDock(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        dockApps.forEach { app ->
+        dockApps.forEachIndexed { index, app ->
             androidx.compose.runtime.key(app.packageName) {
                 DockTile(
                     label = app.label,
                     accentColor = accentColor,
                     moving = movingPackage == app.packageName,
+                    index = index,
                     onClick = { onLaunchApp(app) },
                     onLongClick = { onLongPressApp(app) },
                     onMoveStep = onMoveStep,
@@ -128,11 +133,13 @@ fun AppDock(
  * Плитка панели. Удержание OK (D-pad center) вызывает onLongClick; в режиме перемещения
  * стрелки влево/вправо двигают приложение, OK завершает.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DockTile(
     label: String,
     accentColor: Color,
     moving: Boolean = false,
+    index: Int = 0,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     onMoveStep: (Int) -> Unit = {},
@@ -147,6 +154,15 @@ private fun DockTile(
         if (moving) runCatching { focusRequester.requestFocus() }
     }
 
+    // при перемещении прокручиваем панель за приложением, чтобы оно всегда оставалось на экране
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(moving, index) {
+        if (moving) {
+            delay(60)
+            runCatching { bringIntoView.bringIntoView() }
+        }
+    }
+
     val highlighted = focused || moving
     val scale by animateFloatAsState(
         targetValue = if (highlighted) 1.14f else 1f,
@@ -158,6 +174,7 @@ private fun DockTile(
 
     Column(
         modifier = Modifier
+            .bringIntoViewRequester(bringIntoView)
             .scale(scale)
             .clip(TileShape)
             .focusRequester(focusRequester)

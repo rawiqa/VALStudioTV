@@ -25,6 +25,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,8 +52,18 @@ fun AppActionsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         val shape = RoundedCornerShape(26.dp)
+        // Удержание OK, которым открыли меню, ещё может быть нажато: его повторы и отпускание
+        // не должны выбирать пункт. Поэтому глушим повторы и первые 0,5 с после открытия.
+        val openedAt = remember { System.currentTimeMillis() }
+        fun guarded(action: () -> Unit): () -> Unit = {
+            if (System.currentTimeMillis() - openedAt > 500L) action()
+        }
         Column(
             modifier = Modifier
+                .onPreviewKeyEvent { e ->
+                    val center = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
+                    center && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
+                }
                 .width(400.dp)
                 .clip(shape)
                 .background(Color(0xF2080B12))
@@ -68,10 +83,10 @@ fun AppActionsDialog(
                     maxLines = 1
                 )
             }
-            ActionRow("Переместить в панели", "◀ ▶", accentColor, autoFocus = true, onClick = onMove)
-            ActionRow("Исключить из панели", "", accentColor, onClick = onRemoveFromDock)
-            ActionRow("Удалить с устройства", "", accentColor, danger = true, onClick = onUninstall)
-            ActionRow("Отмена", "", accentColor, onClick = onDismiss)
+            ActionRow("Переместить в панели", "◀ ▶", accentColor, autoFocus = true, onClick = guarded(onMove))
+            ActionRow("Исключить из панели", "", accentColor, onClick = guarded(onRemoveFromDock))
+            ActionRow("Удалить с устройства", "", accentColor, danger = true, onClick = guarded(onUninstall))
+            ActionRow("Отмена", "", accentColor, onClick = guarded(onDismiss))
         }
     }
 }
