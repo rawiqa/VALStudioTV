@@ -64,7 +64,7 @@ fun AppDock(
 ) {
     Row(
         modifier = modifier
-            .glass(RoundedCornerShape(34.dp), dockOpacity.coerceIn(0.15f, 0.9f))
+            .glass(RoundedCornerShape(34.dp))
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 22.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -120,10 +120,12 @@ private fun DockTile(
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .background(Color.White.copy(alpha = fill))
-            .border(
-                width = if (focused) 2.dp else 0.dp,
-                brush = Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.45f))),
-                shape = TileShape
+            .then(
+                if (focused) Modifier.border(
+                    2.dp,
+                    Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.45f))),
+                    TileShape
+                ) else Modifier
             )
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -144,27 +146,8 @@ private fun DockTile(
 
 @Composable
 private fun DockAppItem(app: AppInfo, iconSize: Dp, onClick: () -> Unit) {
-    val bitmap = remember(app.packageName) {
-        app.icon?.let { runCatching { it.toBitmap(128, 128).asImageBitmap() }.getOrNull() }
-    }
     DockTile(label = app.label, onClick = onClick) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap,
-                contentDescription = app.label,
-                modifier = Modifier.size(iconSize).clip(IconShape)
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(iconSize)
-                    .clip(IconShape)
-                    .background(Brush.linearGradient(listOf(Color(0xFF6366F1), Color(0xFF8B5CF6)))),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = app.label.take(1).uppercase(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-            }
-        }
+        AppIcon(app = app, size = iconSize)
     }
 }
 

@@ -36,7 +36,7 @@ fun NetworkStatus(
 
     Row(
         modifier = modifier
-            .glass(RoundedCornerShape(16.dp), 0.5f)
+            .glass(RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically

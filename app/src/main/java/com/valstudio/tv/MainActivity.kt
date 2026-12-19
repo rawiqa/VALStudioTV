@@ -2,6 +2,9 @@ package com.valstudio.tv
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -82,6 +85,8 @@ class MainActivity : ComponentActivity() {
             var showHomeDialog by remember { mutableStateOf(false) }
             var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
             var showUpdateDialog by remember { mutableStateOf(false) }
+            var showUpdateProgress by remember { mutableStateOf(false) }
+            var showInstallPermissionDialog by remember { mutableStateOf(false) }
 
             val wallpaperPickerLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.OpenDocument()
@@ -168,16 +173,43 @@ class MainActivity : ComponentActivity() {
             }
 
             fun installUpdate(info: com.valstudio.tv.data.update.UpdateInfo) {
+                // Без разрешения «установка из неизвестных источников» система молча отклоняет установку.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    !this@MainActivity.packageManager.canRequestPackageInstalls()
+                ) {
+                    showInstallPermissionDialog = true
+                    return
+                }
+                showUpdateProgress = true
                 scope.launch {
-                    Toast.makeText(this@MainActivity, "Скачиваю обновление ${info.versionName}…", Toast.LENGTH_SHORT).show()
                     updateState = UpdateState.Downloading(0)
                     appUpdater.downloadAndInstall(info) { percent ->
                         updateState = UpdateState.Downloading(percent)
                     }.onSuccess {
                         updateState = UpdateState.Installing
                     }.onFailure { error ->
-                        updateState = UpdateState.Error(error.message ?: "Не удалось установить обновление")
+                        updateState = UpdateState.Error(
+                            "${error.javaClass.simpleName}: ${error.message ?: "не удалось установить обновление"}"
+                        )
                     }
+                }
+            }
+
+            fun openUnknownSourcesSettings() {
+                val direct = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${this@MainActivity.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val opened = runCatching { startActivity(direct) }.isSuccess ||
+                    runCatching {
+                        startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.isSuccess
+                if (!opened) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Откройте: Настройки ТВ → Безопасность → Неизвестные источники → VAL STUDIO TV",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
 
@@ -308,6 +340,59 @@ class MainActivity : ComponentActivity() {
                         dismissButton = {
                             TextButton(onClick = { showUpdateDialog = false }) {
                                 Text("Позже")
+                            }
+                        }
+                    )
+                }
+
+                if (showInstallPermissionDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showInstallPermissionDialog = false },
+                        title = { Text("Нужно разрешение на установку") },
+                        text = {
+                            Text(
+                                "Android не даёт лаунчеру ставить обновления, пока вы это не разрешите. Нажмите «Открыть настройки» и включите разрешение для VAL STUDIO TV. Потом вернитесь и нажмите «Обновить» ещё раз. Если окно настроек не открылось: Настройки ТВ → Безопасность и ограничения → Неизвестные источники → VAL STUDIO TV."
+                            )
+                        },
+                        confirmButton = {
+                            Button(onClick = {
+                                showInstallPermissionDialog = false
+                                openUnknownSourcesSettings()
+                            }) { Text("Открыть настройки") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showInstallPermissionDialog = false }) { Text("Закрыть") }
+                        }
+                    )
+                }
+
+                if (showUpdateProgress) {
+                    val st = updateState
+                    AlertDialog(
+                        onDismissRequest = { if (st !is UpdateState.Downloading) showUpdateProgress = false },
+                        title = {
+                            Text(
+                                when (st) {
+                                    is UpdateState.Downloading -> "Скачиваю обновление…"
+                                    UpdateState.Installing -> "Подтвердите установку"
+                                    is UpdateState.Error -> "Не получилось обновиться"
+                                    else -> "Обновление"
+                                }
+                            )
+                        },
+                        text = {
+                            Text(
+                                when (st) {
+                                    is UpdateState.Downloading -> "Загружено ${st.percent}%"
+                                    UpdateState.Installing -> "Файл скачан. Сейчас Android покажет окно установки — нажмите «Установить»."
+                                    is UpdateState.Error -> st.message
+                                    else -> ""
+                                }
+                            )
+                        },
+                        confirmButton = {
+                            if (st !is UpdateState.Downloading) {
+                                TextButton(onClick = { showUpdateProgress = false }) { Text("Закрыть") }
                             }
                         }
                     )

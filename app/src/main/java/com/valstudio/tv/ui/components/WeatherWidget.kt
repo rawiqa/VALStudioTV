@@ -43,7 +43,7 @@ fun WeatherWidget(
 
     Row(
         modifier = modifier
-            .glass(RoundedCornerShape(18.dp), 0.5f)
+            .glass(RoundedCornerShape(18.dp))
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

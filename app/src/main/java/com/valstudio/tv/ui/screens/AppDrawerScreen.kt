@@ -51,6 +51,9 @@ import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.glass
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.CompositionLocalProvider
+import com.valstudio.tv.ui.components.AppIcon
+import com.valstudio.tv.ui.components.LocalPanelAlpha
 
 @Composable
 fun AppDrawerScreen(
@@ -62,6 +65,7 @@ fun AppDrawerScreen(
     onToggleDock: (AppInfo) -> Unit,
     onBack: () -> Unit
 ) {
+    CompositionLocalProvider(LocalPanelAlpha provides settings.dockOpacity) {
     Box(modifier = Modifier.fillMaxSize()) {
     SeasonalWallpaper(settings)
     Box(
@@ -73,7 +77,7 @@ fun AppDrawerScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 40.dp, vertical = 28.dp)
-            .glass(RoundedCornerShape(32.dp), 0.5f)
+            .glass(RoundedCornerShape(32.dp))
             .padding(horizontal = 36.dp, vertical = 26.dp)
     ) {
         Row(
@@ -143,6 +147,7 @@ fun AppDrawerScreen(
         }
     }
     }
+    }
 }
 
 @Composable
@@ -156,15 +161,11 @@ private fun AppGridCard(
     var launchFocused by remember { mutableStateOf(false) }
     var favFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(targetValue = if (launchFocused) 1.06f else 1f, animationSpec = spring(dampingRatio = 0.65f), label = "cardScale")
-    val bitmap = remember(app.packageName) {
-        app.icon?.let { runCatching { it.toBitmap(128, 128).asImageBitmap() }.getOrNull() }
-    }
-
     Column(
         modifier = Modifier
             .scale(scale)
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = if (launchFocused) 0.22f else 0.10f))
+            .background(Color.White.copy(alpha = if (launchFocused) 0.14f else 0.05f))
             .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(20.dp))
             .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -183,25 +184,7 @@ private fun AppGridCard(
                 .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap,
-                    contentDescription = app.label,
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF1E293B)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = app.label.take(1).uppercase(), color = Color.White, fontSize = 24.sp)
-                }
-            }
+            AppIcon(app = app, size = 64.dp)
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = app.label,

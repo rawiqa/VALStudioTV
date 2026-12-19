@@ -1,10 +1,13 @@
 package com.valstudio.tv.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -16,6 +19,8 @@ import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.data.model.NetworkState
 import com.valstudio.tv.data.model.WeatherState
 import com.valstudio.tv.ui.components.AppDock
+import com.valstudio.tv.ui.components.CalendarWidget
+import com.valstudio.tv.ui.components.LocalPanelAlpha
 import com.valstudio.tv.ui.components.ClockWidget
 import com.valstudio.tv.ui.components.NetworkStatus
 import com.valstudio.tv.ui.components.SeasonalWallpaper
@@ -34,6 +39,7 @@ fun HomeScreen(
 ) {
     val accent = Color(settings.accentColorHex)
 
+    CompositionLocalProvider(LocalPanelAlpha provides settings.dockOpacity) {
     Box(modifier = Modifier.fillMaxSize()) {
         SeasonalWallpaper(settings)
 
@@ -53,13 +59,18 @@ fun HomeScreen(
                 )
         )
 
-        if (settings.showWeather) {
-            WeatherWidget(
-                weather = weather,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 40.dp, top = 32.dp)
-            )
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 40.dp, top = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (settings.showWeather) {
+                WeatherWidget(weather = weather)
+            }
+            if (settings.showCalendar) {
+                CalendarWidget()
+            }
         }
 
         NetworkStatus(
@@ -105,5 +116,6 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp, start = 32.dp, end = 32.dp)
         )
+    }
     }
 }

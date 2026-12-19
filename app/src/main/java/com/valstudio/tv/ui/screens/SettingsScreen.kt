@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -125,16 +131,21 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
             )
 
-            SettingsSection.entries.forEach { section ->
-                TvOptionRow(
-                    title = section.title,
-                    selected = activeSection == section,
-                    accentColor = accent,
-                    onClick = { activeSection = section }
-                )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                SettingsSection.entries.forEach { section ->
+                    TvOptionRow(
+                        title = section.title,
+                        selected = activeSection == section,
+                        accentColor = accent,
+                        onClick = { activeSection = section }
+                    )
+                }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
 
             TvOptionRow(
                 title = "На главный экран",
@@ -187,18 +198,21 @@ fun SettingsScreen(
                         accentColor = accent,
                         onClick = onResetWallpaper
                     )
-                    TvActionItem(
-                        title = "Плотность стеклянной панели",
-                        value = "${(settings.dockOpacity * 100).toInt()}%",
+                    TvStepperItem(
+                        title = "Затемнение плашек (0% — прозрачные, 100% — чёрные)",
+                        percent = Math.round(settings.dockOpacity * 100f),
                         accentColor = accent,
-                        onClick = {
-                            val next = if (settings.dockOpacity >= 0.7f) 0.25f else settings.dockOpacity + 0.15f
-                            onUpdateSettings { it.copy(dockOpacity = next) }
-                        }
+                        onChange = { p -> onUpdateSettings { it.copy(dockOpacity = p / 100f) } }
                     )
                 }
 
                 SettingsSection.CLOCK -> {
+                    TvActionItem(
+                        title = "Календарь на главном экране",
+                        value = if (settings.showCalendar) "Вкл" else "Выкл",
+                        accentColor = accent,
+                        onClick = { onUpdateSettings { it.copy(showCalendar = !it.showCalendar) } }
+                    )
                     TvActionItem(
                         title = "Размер часов",
                         value = "${settings.clockSizeSp.toInt()} sp",
@@ -544,6 +558,69 @@ private fun TvOptionRow(
             fontSize = 15.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
+    }
+}
+
+/** Строка с регулировкой: стрелки влево/вправо меняют значение на 5%, OK прибавляет 10% по кругу. */
+@Composable
+private fun TvStepperItem(
+    title: String,
+    percent: Int,
+    accentColor: Color,
+    onChange: (Int) -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .onKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) {
+                    when (event.key) {
+                        Key.DirectionLeft -> { onChange((percent - 5).coerceIn(0, 100)); true }
+                        Key.DirectionRight -> { onChange((percent + 5).coerceIn(0, 100)); true }
+                        else -> false
+                    }
+                } else false
+            }
+            .onFocusChanged { focused = it.isFocused }
+            .clickable { onChange(if (percent >= 100) 0 else (percent + 10).coerceAtMost(100)) }
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) accentColor else Color.White.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(14.dp)
+            )
+            .background(if (focused) Color.White.copy(alpha = 0.09f) else Color(0xFF161F30))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, color = Color.White, fontSize = 15.sp)
+            Text(
+                text = "◀ ▶ — шаг 5%, OK — +10%",
+                color = Color(0xFF64748B),
+                fontSize = 12.sp
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .width(120.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Color.White.copy(alpha = 0.15f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(percent / 100f)
+                        .background(accentColor)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(text = "$percent%", color = accentColor, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
