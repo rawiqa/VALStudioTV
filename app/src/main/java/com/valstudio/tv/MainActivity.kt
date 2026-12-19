@@ -38,6 +38,7 @@ import com.valstudio.tv.data.update.AppUpdater
 import com.valstudio.tv.data.update.UpdateState
 import com.valstudio.tv.data.system.TvSystemSettingsHelper
 import com.valstudio.tv.data.system.WallpaperManagerHelper
+import com.valstudio.tv.ui.components.GlassAlert
 import com.valstudio.tv.ui.components.UpdateDialog
 import com.valstudio.tv.ui.screens.AppDrawerScreen
 import com.valstudio.tv.ui.screens.HomeScreen
@@ -423,86 +424,59 @@ class MainActivity : ComponentActivity() {
                 }
 
                 if (showInstallPermissionDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showInstallPermissionDialog = false },
-                        title = { Text("Нужно разрешение на установку") },
-                        text = {
-                            Text(
-                                "Android не даёт лаунчеру ставить обновления, пока вы это не разрешите. Нажмите «Открыть настройки» и включите разрешение для VAL STUDIO TV. Потом вернитесь и нажмите «Обновить» ещё раз. Если окно настроек не открылось: Настройки ТВ → Безопасность и ограничения → Неизвестные источники → VAL STUDIO TV."
-                            )
+                    GlassAlert(
+                        title = "Нужно разрешение на установку",
+                        text = "Android не даёт лаунчеру ставить обновления, пока вы это не разрешите. Нажмите «Открыть настройки» и включите разрешение для VAL STUDIO TV. Потом вернитесь и нажмите «Обновить» ещё раз. Если окно настроек не открылось: Настройки ТВ → Безопасность и ограничения → Неизвестные источники → VAL STUDIO TV.",
+                        confirmText = "Открыть настройки",
+                        onConfirm = {
+                            showInstallPermissionDialog = false
+                            openUnknownSourcesSettings()
                         },
-                        confirmButton = {
-                            Button(onClick = {
-                                showInstallPermissionDialog = false
-                                openUnknownSourcesSettings()
-                            }) { Text("Открыть настройки") }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showInstallPermissionDialog = false }) { Text("Закрыть") }
-                        }
+                        dismissText = "Закрыть",
+                        onDismiss = { showInstallPermissionDialog = false }
                     )
                 }
 
                 if (showUpdateProgress) {
                     val st = updateState
-                    AlertDialog(
-                        onDismissRequest = { if (st !is UpdateState.Downloading) showUpdateProgress = false },
-                        title = {
-                            Text(
-                                when (st) {
-                                    is UpdateState.Downloading -> "Скачиваю обновление…"
-                                    UpdateState.Installing -> "Подтвердите установку"
-                                    is UpdateState.Error -> "Не получилось обновиться"
-                                    else -> "Обновление"
-                                }
-                            )
+                    GlassAlert(
+                        title = when (st) {
+                            is UpdateState.Downloading -> "Скачиваю обновление…"
+                            UpdateState.Installing -> "Подтвердите установку"
+                            is UpdateState.Error -> "Не получилось обновиться"
+                            else -> "Обновление"
                         },
-                        text = {
-                            Text(
-                                when (st) {
-                                    is UpdateState.Downloading -> "Загружено ${st.percent}%"
-                                    UpdateState.Installing -> "Файл скачан. Сейчас Android покажет окно установки — нажмите «Установить»."
-                                    is UpdateState.Error -> st.message
-                                    else -> ""
-                                }
-                            )
+                        text = when (st) {
+                            is UpdateState.Downloading -> "Загружено ${st.percent}%"
+                            UpdateState.Installing -> "Файл скачан. Сейчас Android покажет окно установки — нажмите «Обновить». Лаунчер перезапустится сам."
+                            is UpdateState.Error -> st.message
+                            else -> ""
                         },
-                        confirmButton = {
-                            if (st !is UpdateState.Downloading) {
-                                TextButton(onClick = { showUpdateProgress = false }) { Text("Закрыть") }
-                            }
-                        }
+                        progress = (st as? UpdateState.Downloading)?.let { it.percent / 100f },
+                        confirmText = if (st !is UpdateState.Downloading) "Закрыть" else null,
+                        onConfirm = { showUpdateProgress = false },
+                        dismissText = null,
+                        onDismiss = { if (st !is UpdateState.Downloading) showUpdateProgress = false }
                     )
                 }
 
                 if (showHomeDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showHomeDialog = false },
-                        title = { Text("Назначить VAL STUDIO TV домашним экраном") },
-                        text = {
-                            Text(
-                                "Чтобы лаунчер открывался автоматически при включении телевизора и по кнопке Home, выберите VAL STUDIO TV в системном диалоге выбора домашнего приложения."
-                            )
-                        },
-                        confirmButton = {
-                            Button(onClick = {
-                                showHomeDialog = false
-                                scope.launch {
-                                    settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
-                                }
-                                tvSettingsHelper.openHomeLauncherPicker()
-                            }) {
-                                Text("Выбрать")
+                    GlassAlert(
+                        title = "Назначить VAL STUDIO TV домашним экраном",
+                        text = "Чтобы лаунчер открывался автоматически при включении телевизора и по кнопке Home, выберите VAL STUDIO TV в системном диалоге выбора домашнего приложения.",
+                        confirmText = "Выбрать",
+                        onConfirm = {
+                            showHomeDialog = false
+                            scope.launch {
+                                settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
                             }
+                            tvSettingsHelper.openHomeLauncherPicker()
                         },
-                        dismissButton = {
-                            TextButton(onClick = {
-                                showHomeDialog = false
-                                scope.launch {
-                                    settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
-                                }
-                            }) {
-                                Text("Позже")
+                        dismissText = "Позже",
+                        onDismiss = {
+                            showHomeDialog = false
+                            scope.launch {
+                                settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
                             }
                         }
                     )

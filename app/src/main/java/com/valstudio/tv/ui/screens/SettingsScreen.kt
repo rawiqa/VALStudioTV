@@ -48,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import com.valstudio.tv.ui.components.SeasonalWallpaper
+import com.valstudio.tv.ui.components.glass3D
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -107,10 +109,12 @@ fun SettingsScreen(
     val context = LocalContext.current
     var showCitySearch by remember { mutableStateOf(false) }
 
+    Box(modifier = Modifier.fillMaxSize()) {
+    SeasonalWallpaper(settings)
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
     Row(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A0E17))
             .padding(36.dp),
         horizontalArrangement = Arrangement.spacedBy(28.dp)
     ) {
@@ -118,9 +122,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .width(280.dp)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFF111827))
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(22.dp))
+                .glass3D(cornerRadius = 28.dp, elevation = 24.dp, tint = 0.72f)
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -160,9 +162,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFF111827))
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(22.dp))
+                .glass3D(cornerRadius = 28.dp, elevation = 24.dp, tint = 0.72f)
                 .padding(28.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -521,6 +521,7 @@ fun SettingsScreen(
             }
         }
     }
+    }
 
     if (showCitySearch) {
         CitySearchDialog(
@@ -551,11 +552,8 @@ private fun TvOptionRow(
             .clip(RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .border(
-                width = if (focused) 2.dp else 0.dp,
-                color = if (focused) accentColor else Color.Transparent,
-                shape = RoundedCornerShape(14.dp)
-            )
+            .then(if (focused) Modifier.border(2.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier)
+            .then(if (selected) Modifier.glass3D(cornerRadius = 14.dp, elevation = 0.dp, tint = 0.2f) else Modifier)
             .background(if (selected) accentColor.copy(alpha = 0.16f) else Color.Transparent)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -593,12 +591,9 @@ private fun TvStepperItem(
             }
             .onFocusChanged { focused = it.isFocused }
             .clickable { onChange(if (percent >= 100) 0 else (percent + 10).coerceAtMost(100)) }
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) accentColor else Color.White.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .background(if (focused) Color.White.copy(alpha = 0.09f) else Color(0xFF161F30))
+            .then(if (focused) Modifier.border(2.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier)
+            .glass3D(cornerRadius = 14.dp, elevation = 0.dp, tint = 0.2f)
+            .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -646,12 +641,9 @@ private fun TvActionItem(
             .clip(RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) accentColor else Color.White.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .background(if (focused) Color.White.copy(alpha = 0.09f) else Color(0xFF161F30))
+            .then(if (focused) Modifier.border(2.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier)
+            .glass3D(cornerRadius = 14.dp, elevation = 0.dp, tint = 0.2f)
+            .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -691,12 +683,9 @@ private fun TvLinkItem(
             .clip(RoundedCornerShape(14.dp))
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) accentColor else Color.White.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .background(if (focused) Color.White.copy(alpha = 0.09f) else Color(0xFF161F30))
+            .then(if (focused) Modifier.border(2.dp, Color.White, RoundedCornerShape(14.dp)) else Modifier)
+            .glass3D(cornerRadius = 14.dp, elevation = 0.dp, tint = 0.2f)
+            .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -759,9 +748,7 @@ private fun CitySearchDialog(
         Column(
             modifier = Modifier
                 .width(680.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFF111827))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                .glass3D(cornerRadius = 28.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(26.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

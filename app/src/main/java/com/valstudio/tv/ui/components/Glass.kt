@@ -63,8 +63,8 @@ fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = composed
 fun Modifier.glassCapsule(): Modifier = glass3D()
 
 /** Объёмное стекло: cornerRadius = null — полная капсула, иначе скруглённый прямоугольник. */
-fun Modifier.glass3D(cornerRadius: Dp? = null, elevation: Dp = 30.dp): Modifier = composed {
-    val alpha = LocalPanelAlpha.current.coerceIn(0f, 1f)
+fun Modifier.glass3D(cornerRadius: Dp? = null, elevation: Dp = 30.dp, tint: Float? = null): Modifier = composed {
+    val alpha = (tint ?: LocalPanelAlpha.current).coerceIn(0f, 1f)
     val shape = if (cornerRadius == null) RoundedCornerShape(percent = 50) else RoundedCornerShape(cornerRadius)
     this
         .shadow(

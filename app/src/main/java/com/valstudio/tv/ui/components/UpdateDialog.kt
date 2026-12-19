@@ -145,7 +145,7 @@ fun UpdateDialog(
 }
 
 @Composable
-private fun UpdateButton(
+internal fun UpdateButton(
     text: String,
     primary: Boolean,
     modifier: Modifier = Modifier,

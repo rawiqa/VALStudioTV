@@ -49,7 +49,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.valstudio.tv.data.model.AppInfo
 import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.ui.components.SeasonalWallpaper
-import com.valstudio.tv.ui.components.glass
+import com.valstudio.tv.ui.components.glass3D
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.CompositionLocalProvider
 import com.valstudio.tv.ui.components.AppIcon
@@ -77,7 +77,7 @@ fun AppDrawerScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 40.dp, vertical = 28.dp)
-            .glass(RoundedCornerShape(32.dp))
+            .glass3D(cornerRadius = 32.dp, elevation = 28.dp)
             .padding(horizontal = 36.dp, vertical = 26.dp)
     ) {
         Row(
@@ -164,9 +164,8 @@ private fun AppGridCard(
     Column(
         modifier = Modifier
             .scale(scale)
-            .clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = if (launchFocused) 0.14f else 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(20.dp))
+            .glass3D(cornerRadius = 20.dp, elevation = 0.dp, tint = 0.18f)
+            .background(Color.White.copy(alpha = if (launchFocused) 0.12f else 0f))
             .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

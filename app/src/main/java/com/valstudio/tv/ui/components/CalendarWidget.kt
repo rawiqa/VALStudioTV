@@ -140,9 +140,7 @@ fun YearCalendarDialog(onDismiss: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
-                .clip(shape)
-                .background(Color(0xF2080B12))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+                .glass3D(cornerRadius = 28.dp, elevation = 0.dp, tint = 0.9f)
                 .focusRequester(focusRequester)
                 .onKeyEvent { e ->
                     if (e.type == KeyEventType.KeyDown) {

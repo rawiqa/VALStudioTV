@@ -65,9 +65,7 @@ fun AppActionsDialog(
                     center && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
                 }
                 .width(400.dp)
-                .clip(shape)
-                .background(Color(0xF2080B12))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+                .glass3D(cornerRadius = 28.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -114,12 +112,9 @@ private fun ActionRow(
             .focusRequester(requester)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) tint else Color.White.copy(alpha = 0.10f),
-                shape = shape
-            )
-            .background(if (focused) Color.White.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f))
+            .then(if (focused) Modifier.border(2.dp, tint, shape) else Modifier)
+            .glass3D(cornerRadius = 14.dp, elevation = 0.dp, tint = 0.18f)
+            .background(if (focused) Color.White.copy(alpha = 0.14f) else Color.Transparent)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
