@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import com.valstudio.tv.ui.components.QrDialog
 import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.glass3D
 import androidx.compose.ui.input.key.Key
@@ -108,6 +109,7 @@ fun SettingsScreen(
     val accent = Color(settings.accentColorHex)
     val context = LocalContext.current
     var showCitySearch by remember { mutableStateOf(false) }
+    var showLazybonesQr by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
     SeasonalWallpaper(settings)
@@ -512,6 +514,23 @@ fun SettingsScreen(
                         onClick = { openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)), TELEGRAM_URL) }
                     )
                     Text(
+                        text = "Другое приложение от автора",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 14.dp)
+                    )
+                    TvLinkItem(
+                        title = "Lazybones — пульт для ТВ на телефон",
+                        value = "Показать QR-код",
+                        accentColor = accent,
+                        onClick = { showLazybonesQr = true }
+                    )
+                    Text(
+                        text = "Бесплатный пульт для Smart TV. Нажмите, наведите камеру телефона на QR-код, и страница скачивания откроется на телефоне.",
+                        color = Color(0xFF64748B),
+                        fontSize = 13.sp
+                    )
+                    Text(
                         text = "Идеи, ошибки и пожелания — пишите на почту или в Telegram. Лицензия MIT.",
                         color = Color(0xFF64748B),
                         fontSize = 13.sp,
@@ -521,6 +540,15 @@ fun SettingsScreen(
             }
         }
     }
+    }
+
+    if (showLazybonesQr) {
+        QrDialog(
+            title = "Lazybones — пульт для ТВ",
+            caption = "Наведите камеру телефона на QR-код, чтобы скачать пульт",
+            link = LAZYBONES_URL,
+            onDismiss = { showLazybonesQr = false }
+        )
     }
 
     if (showCitySearch) {
@@ -657,6 +685,7 @@ private fun TvActionItem(
 
 private const val GITHUB_URL = "https://github.com/rawiqa/VALStudioTV"
 private const val TELEGRAM_URL = "https://t.me/rawiqa"
+private const val LAZYBONES_URL = "https://github.com/rawiqa/Lazybones/releases/latest"
 private const val EMAIL = "rawiqa@gmail.com"
 
 private fun openExternal(context: android.content.Context, intent: Intent, fallbackText: String) {
