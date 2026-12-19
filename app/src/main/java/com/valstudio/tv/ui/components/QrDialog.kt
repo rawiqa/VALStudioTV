@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +53,6 @@ fun QrDialog(
                 painter = painterResource(id = R.drawable.qr_lazybones),
                 contentDescription = "QR-код",
                 contentScale = ContentScale.Fit,
-                filterQuality = FilterQuality.None,
                 modifier = Modifier
                     .size(270.dp)
                     .clip(RoundedCornerShape(14.dp))
