@@ -29,7 +29,12 @@ import com.valstudio.tv.data.model.ClockPosition
 import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.data.model.NetworkState
 import com.valstudio.tv.data.model.WeatherState
+import com.valstudio.tv.data.system.TvInputEntry
 import com.valstudio.tv.ui.components.AppDock
+import com.valstudio.tv.ui.components.InputsDialog
+import com.valstudio.tv.ui.components.QuickSettingsDialog
+import com.valstudio.tv.ui.components.SettingsPill
+import androidx.compose.foundation.layout.Column as ColumnLayout
 import com.valstudio.tv.ui.components.CalendarWidget
 import com.valstudio.tv.ui.components.LocalPanelAlpha
 import com.valstudio.tv.ui.components.ClockWidget
@@ -47,6 +52,9 @@ fun HomeScreen(
     onOpenAllApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenTvSettings: () -> Unit,
+    onListInputs: () -> List<TvInputEntry>,
+    onOpenInput: (TvInputEntry) -> Unit,
+    onOpenLiveTv: () -> Unit,
     onOpenWeatherSettings: () -> Unit,
     onOpenNetworkSettings: () -> Unit,
     onRemoveFromDock: (AppInfo) -> Unit,
@@ -58,6 +66,8 @@ fun HomeScreen(
     var menuApp by remember { mutableStateOf<AppInfo?>(null) }
     var movingPackage by remember { mutableStateOf<String?>(null) }
     var showYear by remember { mutableStateOf(false) }
+    var showQuick by remember { mutableStateOf(false) }
+    var inputsList by remember { mutableStateOf<List<TvInputEntry>?>(null) }
     val dockFocus = remember { FocusRequester() }
     // при входе на главный экран фокус сразу на нижней панели, а виджеты сверху достижимы стрелкой вверх
     LaunchedEffect(Unit) { runCatching { dockFocus.requestFocus() } }
@@ -103,15 +113,21 @@ fun HomeScreen(
             )
         }
 
-        NetworkStatus(
-            networkState = networkState,
-            showWifi = settings.showWifiIndicator,
-            showVpn = settings.showVpnIndicator,
-            onClick = onOpenNetworkSettings,
+        ColumnLayout(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = 40.dp, top = 32.dp)
-        )
+                .padding(end = 40.dp, top = 32.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            NetworkStatus(
+                networkState = networkState,
+                showWifi = settings.showWifiIndicator,
+                showVpn = settings.showVpnIndicator,
+                onClick = onOpenNetworkSettings
+            )
+            SettingsPill(onClick = { showQuick = true })
+        }
 
         val clockAlignment = when (settings.clockPosition) {
             ClockPosition.CENTER -> Alignment.Center
@@ -146,12 +162,32 @@ fun HomeScreen(
             onMoveStep = { delta -> movingPackage?.let { onMoveInDock(it, delta) } },
             onMoveDone = { movingPackage = null },
             onOpenAllApps = onOpenAllApps,
-            onOpenLauncherSettings = onOpenSettings,
-            onOpenTvSettings = onOpenTvSettings,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp, start = 32.dp, end = 32.dp)
         )
+
+        if (showQuick) {
+            QuickSettingsDialog(
+                onLauncherSettings = { showQuick = false; onOpenSettings() },
+                onTvSettings = { showQuick = false; onOpenTvSettings() },
+                onInputs = {
+                    val list = onListInputs()
+                    showQuick = false
+                    if (list.isEmpty()) onOpenTvSettings() else inputsList = list
+                },
+                onLiveTv = { showQuick = false; onOpenLiveTv() },
+                onDismiss = { showQuick = false }
+            )
+        }
+
+        inputsList?.let { list ->
+            InputsDialog(
+                inputs = list,
+                onPick = { inputsList = null; onOpenInput(it) },
+                onDismiss = { inputsList = null }
+            )
+        }
 
         if (showYear) {
             YearCalendarDialog(onDismiss = { showYear = false })

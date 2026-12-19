@@ -25,8 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,8 +73,6 @@ fun AppDock(
     onMoveStep: (Int) -> Unit,
     onMoveDone: () -> Unit,
     onOpenAllApps: () -> Unit,
-    onOpenLauncherSettings: () -> Unit,
-    onOpenTvSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -113,22 +109,6 @@ fun AppDock(
             iconSize = iconSizeDp.dp,
             accentColor = accentColor,
             onClick = onOpenAllApps
-        )
-        DockUtilityItem(
-            label = "Настройки",
-            icon = Icons.Rounded.Settings,
-            colors = listOf(Color(0xFFFFC14D), Color(0xFFFF4F7B)),
-            iconSize = iconSizeDp.dp,
-            accentColor = accentColor,
-            onClick = onOpenLauncherSettings
-        )
-        DockUtilityItem(
-            label = "Настройки ТВ",
-            icon = Icons.Rounded.Tv,
-            colors = listOf(Color(0xFF3DE0A8), Color(0xFF0A8DEB)),
-            iconSize = iconSizeDp.dp,
-            accentColor = accentColor,
-            onClick = onOpenTvSettings
         )
     }
 }

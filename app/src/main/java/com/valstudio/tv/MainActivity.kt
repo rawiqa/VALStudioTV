@@ -352,6 +352,17 @@ class MainActivity : ComponentActivity() {
                             if (!tvSettingsHelper.openSystemSettings()) {
                                 Toast.makeText(this, "Системные настройки недоступны", Toast.LENGTH_SHORT).show()
                             }
+                        },
+                        onListInputs = { tvSettingsHelper.listInputs() },
+                        onOpenInput = { input ->
+                            if (!tvSettingsHelper.openInput(input.id)) {
+                                Toast.makeText(this, "Не удалось открыть вход ${input.label}", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        onOpenLiveTv = {
+                            if (!tvSettingsHelper.openLiveTv()) {
+                                Toast.makeText(this, "Приложение ТВ-каналов не найдено", Toast.LENGTH_LONG).show()
+                            }
                         }
                     )
 
