@@ -45,7 +45,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-private val CELL = 26.dp
+private val CELL = 22.dp
 private val TodayGreen = Color(0xFF22C55E)
 private val WeekDays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
@@ -75,17 +75,17 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 
     Column(
         modifier = modifier
-            .tvFocusable(RoundedCornerShape(28.dp), onClick)
-            .glass3D(cornerRadius = 28.dp, elevation = 24.dp)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .tvFocusable(RoundedCornerShape(22.dp), onClick)
+            .glass3D(cornerRadius = 22.dp, elevation = 20.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(modifier = Modifier.height(6.dp))
+        Text(text = title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(modifier = Modifier.height(4.dp))
         Row {
             WeekDays.forEach { label ->
                 Box(modifier = Modifier.size(CELL), contentAlignment = Alignment.Center) {
-                    Text(text = label, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                    Text(text = label, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
                 }
             }
         }
@@ -109,7 +109,7 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
                             Text(
                                 text = d.toString(),
                                 color = if (isToday) TodayGreen else Color.White,
-                                fontSize = 12.sp,
+                                fontSize = 11.sp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
                             )
                         }

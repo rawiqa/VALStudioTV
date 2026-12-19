@@ -12,8 +12,8 @@ android {
         applicationId = "com.valstudio.tv"
         minSdk = 23
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.0.12"
+        versionCode = 14
+        versionName = "1.0.13"
     }
 
     // Release signing comes from environment variables (CI) or gradle.properties (local).

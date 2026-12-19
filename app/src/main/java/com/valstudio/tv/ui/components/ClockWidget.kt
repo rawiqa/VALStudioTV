@@ -80,8 +80,8 @@ fun ClockWidget(
 
     Column(
         modifier = modifier
-            .glass3D(cornerRadius = 44.dp, elevation = 28.dp)
-            .padding(horizontal = 48.dp, vertical = 20.dp),
+            .glass3D(cornerRadius = 36.dp, elevation = 24.dp)
+            .padding(horizontal = 30.dp, vertical = 14.dp),
         horizontalAlignment = horizontalAlignment
     ) {
         Text(

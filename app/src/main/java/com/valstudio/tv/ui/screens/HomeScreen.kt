@@ -89,7 +89,7 @@ fun HomeScreen(
                 onClick = { showYear = true },
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = 40.dp, top = 32.dp)
+                    .padding(start = 26.dp, top = 26.dp)
             )
         }
 
