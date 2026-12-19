@@ -38,6 +38,7 @@ import com.valstudio.tv.data.update.AppUpdater
 import com.valstudio.tv.data.update.UpdateState
 import com.valstudio.tv.data.system.TvSystemSettingsHelper
 import com.valstudio.tv.data.system.WallpaperManagerHelper
+import com.valstudio.tv.ui.components.UpdateDialog
 import com.valstudio.tv.ui.screens.AppDrawerScreen
 import com.valstudio.tv.ui.screens.HomeScreen
 import com.valstudio.tv.ui.screens.SettingsScreen
@@ -59,6 +60,14 @@ class MainActivity : ComponentActivity() {
 
     // Lifted out of composition so that the Home button can reset the screen from onNewIntent.
     private val routeState = mutableStateOf(ScreenRoute.HOME)
+
+    // растёт при каждом возврате на экран лаунчера: повод заново проверить обновления
+    private var resumeTick by mutableStateOf(0)
+
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,6 +97,7 @@ class MainActivity : ComponentActivity() {
             var showUpdateDialog by remember { mutableStateOf(false) }
             var showUpdateProgress by remember { mutableStateOf(false) }
             var settingsStart by remember { mutableStateOf(SettingsSection.APPEARANCE) }
+            var dismissedUpdateVersion by remember { mutableStateOf<String?>(null) }
             var showInstallPermissionDialog by remember { mutableStateOf(false) }
 
             val wallpaperPickerLauncher = rememberLauncherForActivityResult(
@@ -165,7 +175,7 @@ class MainActivity : ComponentActivity() {
                                 updateState = UpdateState.UpToDate(BuildConfig.VERSION_NAME)
                             } else {
                                 updateState = UpdateState.Available(info)
-                                if (announce) showUpdateDialog = true
+                                if (announce && info.versionName != dismissedUpdateVersion) showUpdateDialog = true
                             }
                         }
                         .onFailure {
@@ -216,43 +226,42 @@ class MainActivity : ComponentActivity() {
             }
 
             // Look for a new release a few seconds after launch, without blocking the home screen.
-            // При включении ТВ сеть часто поднимается не сразу, поэтому ждём интернет и повторяем попытки.
-            var autoCheckDone by remember { mutableStateOf(false) }
+            // Автопроверка обновлений: при старте, при каждом возврате на экран лаунчера и раз в 30 минут.
+            // Сеть на ТВ поднимается не сразу, поэтому при ошибке повторяем с нарастающей паузой.
             var autoChecking by remember { mutableStateOf(false) }
+            var lastAutoCheckOkAt by remember { mutableStateOf(0L) }
 
             suspend fun autoCheckUpdates() {
-                if (autoCheckDone || autoChecking) return
+                if (autoChecking) return
+                if (System.currentTimeMillis() - lastAutoCheckOkAt < 10 * 60_000L) return
                 autoChecking = true
                 try {
                     val saved = settingsRepository.settingsFlow.first()
-                    if (!saved.autoUpdateCheck) {
-                        autoCheckDone = true
-                        return
-                    }
-                    repeat(4) {
+                    if (!saved.autoUpdateCheck) return
+                    for (pause in listOf(0L, 10_000L, 20_000L, 40_000L, 60_000L)) {
+                        if (pause > 0) delay(pause)
                         checkForUpdate(announce = true)
                         delay(300)
                         while (updateState is UpdateState.Checking) delay(300)
                         if (updateState !is UpdateState.Error) {
-                            autoCheckDone = true
+                            lastAutoCheckOkAt = System.currentTimeMillis()
                             return
                         }
-                        delay(20_000)
                     }
                 } finally {
                     autoChecking = false
                 }
             }
 
-            LaunchedEffect(networkState.hasInternet) {
-                if (networkState.hasInternet) {
-                    delay(3000)
-                    autoCheckUpdates()
-                }
+            LaunchedEffect(resumeTick) {
+                delay(2500)
+                autoCheckUpdates()
             }
             LaunchedEffect(Unit) {
-                delay(20_000)
-                autoCheckUpdates()
+                while (true) {
+                    delay(30 * 60_000L)
+                    autoCheckUpdates()
+                }
             }
 
             val dockApps = remember(installedApps, settings.dockPackages) {
@@ -399,26 +408,16 @@ class MainActivity : ComponentActivity() {
 
                 val availableUpdate = updateState as? UpdateState.Available
                 if (showUpdateDialog && availableUpdate != null) {
-                    AlertDialog(
-                        onDismissRequest = { showUpdateDialog = false },
-                        title = { Text("Доступно обновление ${availableUpdate.info.versionName}") },
-                        text = {
-                            Text(
-                                "Сейчас установлена версия ${BuildConfig.VERSION_NAME}. Скачать и установить новую? Загрузка займёт меньше минуты, потом Android попросит подтвердить установку."
-                            )
+                    UpdateDialog(
+                        info = availableUpdate.info,
+                        currentVersion = BuildConfig.VERSION_NAME,
+                        onUpdate = {
+                            showUpdateDialog = false
+                            installUpdate(availableUpdate.info)
                         },
-                        confirmButton = {
-                            Button(onClick = {
-                                showUpdateDialog = false
-                                installUpdate(availableUpdate.info)
-                            }) {
-                                Text("Обновить")
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showUpdateDialog = false }) {
-                                Text("Позже")
-                            }
+                        onLater = {
+                            showUpdateDialog = false
+                            dismissedUpdateVersion = availableUpdate.info.versionName
                         }
                     )
                 }

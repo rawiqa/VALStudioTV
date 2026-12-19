@@ -25,6 +25,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Степень затемнения плашек (0 — полностью прозрачные, 1 — сплошной чёрный). */
@@ -49,7 +50,6 @@ fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = composed
     )
     this
         .scale(scale)
-        .clip(shape)
         .onFocusChanged { focused = it.isFocused }
         .clickable(onClick = onClick)
         .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
@@ -60,12 +60,15 @@ fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = composed
  * верхний блик, нижний отсвет, яркая кромка и тёмный внутренний контур для толщины стекла.
  * Затемнение тела по-прежнему управляется общей настройкой прозрачности.
  */
-fun Modifier.glassCapsule(): Modifier = composed {
+fun Modifier.glassCapsule(): Modifier = glass3D()
+
+/** Объёмное стекло: cornerRadius = null — полная капсула, иначе скруглённый прямоугольник. */
+fun Modifier.glass3D(cornerRadius: Dp? = null, elevation: Dp = 30.dp): Modifier = composed {
     val alpha = LocalPanelAlpha.current.coerceIn(0f, 1f)
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = if (cornerRadius == null) RoundedCornerShape(percent = 50) else RoundedCornerShape(cornerRadius)
     this
         .shadow(
-            elevation = 30.dp,
+            elevation = elevation,
             shape = shape,
             clip = false,
             ambientColor = Color.Black,
@@ -76,7 +79,7 @@ fun Modifier.glassCapsule(): Modifier = composed {
         .drawBehind {
             val w = size.width
             val h = size.height
-            val r = h / 2f
+            val r = if (cornerRadius == null) h / 2f else minOf(cornerRadius.toPx(), h / 2f)
             val px = 1.dp.toPx()
 
             // объём тела: светлее сверху, холодный отсвет снизу

@@ -44,9 +44,9 @@ fun WeatherWidget(
 
     Row(
         modifier = modifier
-            .tvFocusable(RoundedCornerShape(18.dp), onClick)
-            .glass(RoundedCornerShape(18.dp))
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .tvFocusable(RoundedCornerShape(percent = 50), onClick)
+            .glass3D(elevation = 22.dp)
+            .padding(horizontal = 32.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

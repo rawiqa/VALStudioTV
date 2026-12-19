@@ -37,9 +37,9 @@ fun NetworkStatus(
 
     Row(
         modifier = modifier
-            .tvFocusable(RoundedCornerShape(16.dp), onClick)
-            .glass(RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .tvFocusable(RoundedCornerShape(percent = 50), onClick)
+            .glass3D(elevation = 20.dp)
+            .padding(horizontal = 24.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

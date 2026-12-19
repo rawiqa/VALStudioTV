@@ -3,6 +3,7 @@ package com.valstudio.tv.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,7 +79,9 @@ fun ClockWidget(
     val baseColor = Color(settings.clockColorHex).copy(alpha = settings.clockOpacity.coerceIn(0.25f, 1f))
 
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .glass3D(cornerRadius = 44.dp, elevation = 28.dp)
+            .padding(horizontal = 48.dp, vertical = 20.dp),
         horizontalAlignment = horizontalAlignment
     ) {
         Text(

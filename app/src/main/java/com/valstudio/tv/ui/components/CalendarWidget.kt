@@ -75,9 +75,9 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
 
     Column(
         modifier = modifier
-            .tvFocusable(RoundedCornerShape(20.dp), onClick)
-            .glass(RoundedCornerShape(20.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .tvFocusable(RoundedCornerShape(28.dp), onClick)
+            .glass3D(cornerRadius = 28.dp, elevation = 24.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)

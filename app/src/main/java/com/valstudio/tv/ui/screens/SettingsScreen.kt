@@ -440,6 +440,13 @@ fun SettingsScreen(
                             accentColor = accent,
                             onClick = onInstallUpdate
                         )
+                        Text(
+                            text = "Что нового:\n" + com.valstudio.tv.data.update.formatReleaseNotes(updateState.info.notes),
+                            color = Color(0xFFCBD5E1),
+                            fontSize = 14.sp,
+                            lineHeight = 21.sp,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        )
                     }
                     TvActionItem(
                         title = "Проверять обновления при запуске",

@@ -181,3 +181,15 @@ class AppUpdater(private val context: Context) {
         }
     }
 }
+
+/** Приводит markdown-описание релиза к простому тексту для окна обновления. */
+fun formatReleaseNotes(raw: String): String {
+    val lines = raw.replace("\r", "").lines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .map { line ->
+            val clean = line.trimStart('#', ' ').replace("**", "").replace("`", "")
+            if (clean.startsWith("- ") || clean.startsWith("* ")) "• " + clean.substring(2) else clean
+        }
+    return if (lines.isEmpty()) "Описание не указано." else lines.joinToString("\n")
+}
