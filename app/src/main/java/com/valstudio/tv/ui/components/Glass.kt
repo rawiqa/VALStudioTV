@@ -4,6 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,4 +53,85 @@ fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = composed
         .onFocusChanged { focused = it.isFocused }
         .clickable(onClick = onClick)
         .then(if (focused) Modifier.border(2.dp, Color.White, shape) else Modifier)
+}
+
+/**
+ * Объёмная стеклянная «колба» для нижней панели: тень снизу, тонированное тело,
+ * верхний блик, нижний отсвет, яркая кромка и тёмный внутренний контур для толщины стекла.
+ * Затемнение тела по-прежнему управляется общей настройкой прозрачности.
+ */
+fun Modifier.glassCapsule(): Modifier = composed {
+    val alpha = LocalPanelAlpha.current.coerceIn(0f, 1f)
+    val shape = RoundedCornerShape(percent = 50)
+    this
+        .shadow(
+            elevation = 30.dp,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Black,
+            spotColor = Color.Black
+        )
+        .clip(shape)
+        .background(Color(0xFF050608).copy(alpha = alpha))
+        .drawBehind {
+            val w = size.width
+            val h = size.height
+            val r = h / 2f
+            val px = 1.dp.toPx()
+
+            // объём тела: светлее сверху, холодный отсвет снизу
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.20f),
+                        Color.White.copy(alpha = 0.05f),
+                        Color.Transparent,
+                        Color(0xFF7DB4FF).copy(alpha = 0.14f)
+                    )
+                )
+            )
+            // верхний блик
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0f)),
+                    startY = h * 0.05f,
+                    endY = h * 0.52f
+                ),
+                topLeft = Offset(r * 0.6f, h * 0.05f),
+                size = Size(w - r * 1.2f, h * 0.47f),
+                cornerRadius = CornerRadius(r * 0.75f)
+            )
+            // нижний отсвет
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.16f)),
+                    startY = h * 0.62f,
+                    endY = h * 0.96f
+                ),
+                topLeft = Offset(r * 0.75f, h * 0.62f),
+                size = Size(w - r * 1.5f, h * 0.34f),
+                cornerRadius = CornerRadius(r * 0.6f)
+            )
+            // тёмный внутренний контур — толщина стекла
+            drawRoundRect(
+                color = Color.Black.copy(alpha = 0.35f),
+                topLeft = Offset(2.5f * px, 2.5f * px),
+                size = Size(w - 5f * px, h - 5f * px),
+                cornerRadius = CornerRadius(r - 2.5f * px),
+                style = Stroke(width = 2.5f * px)
+            )
+            // яркая внешняя кромка
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.90f),
+                        Color.White.copy(alpha = 0.28f),
+                        Color.White.copy(alpha = 0.14f),
+                        Color.White.copy(alpha = 0.50f)
+                    )
+                ),
+                cornerRadius = CornerRadius(r),
+                style = Stroke(width = 1.5f * px)
+            )
+        }
 }

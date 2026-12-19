@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -80,10 +81,11 @@ fun AppDock(
 ) {
     Row(
         modifier = modifier
-            .glass(RoundedCornerShape(34.dp))
+            .widthIn(max = 780.dp)
+            .glassCapsule()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 32.dp, vertical = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         dockApps.forEachIndexed { index, app ->
