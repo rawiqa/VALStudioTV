@@ -242,6 +242,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            fun moveDock(packageName: String, delta: Int) {
+                scope.launch {
+                    settingsRepository.updateSettings { current ->
+                        val base = (if (current.dockPackages.isEmpty()) dockPackageNames else current.dockPackages).toMutableList()
+                        val from = base.indexOf(packageName)
+                        val to = from + delta
+                        if (from < 0 || to !in base.indices) {
+                            current
+                        } else {
+                            base.removeAt(from)
+                            base.add(to, packageName)
+                            current.copy(dockPackages = base)
+                        }
+                    }
+                }
+            }
+
             // A launcher must never close on Back: return to the home screen instead.
             BackHandler(enabled = true) {
                 currentRoute = ScreenRoute.HOME
@@ -261,6 +278,19 @@ class MainActivity : ComponentActivity() {
                         },
                         onOpenAllApps = { currentRoute = ScreenRoute.APP_DRAWER },
                         onOpenSettings = { currentRoute = ScreenRoute.SETTINGS },
+                        onRemoveFromDock = { app -> toggleDock(app.packageName) },
+                        onMoveInDock = { pkg, delta -> moveDock(pkg, delta) },
+                        onUninstall = { app ->
+                            val started = runCatching {
+                                startActivity(
+                                    Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}"))
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                )
+                            }.isSuccess
+                            if (!started) {
+                                Toast.makeText(this, "Не удалось открыть удаление ${app.label}", Toast.LENGTH_SHORT).show()
+                            }
+                        },
                         onOpenTvSettings = {
                             if (!tvSettingsHelper.openSystemSettings()) {
                                 Toast.makeText(this, "Системные настройки недоступны", Toast.LENGTH_SHORT).show()

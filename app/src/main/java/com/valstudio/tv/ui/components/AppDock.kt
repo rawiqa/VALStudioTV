@@ -3,7 +3,6 @@ package com.valstudio.tv.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,17 +36,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
 import com.valstudio.tv.data.model.AppInfo
 
 private val TileShape = RoundedCornerShape(22.dp)
@@ -56,7 +63,11 @@ fun AppDock(
     iconSizeDp: Float,
     dockOpacity: Float,
     accentColor: Color,
+    movingPackage: String?,
     onLaunchApp: (AppInfo) -> Unit,
+    onLongPressApp: (AppInfo) -> Unit,
+    onMoveStep: (Int) -> Unit,
+    onMoveDone: () -> Unit,
     onOpenAllApps: () -> Unit,
     onOpenLauncherSettings: () -> Unit,
     onOpenTvSettings: () -> Unit,
@@ -71,59 +82,122 @@ fun AppDock(
         verticalAlignment = Alignment.CenterVertically
     ) {
         dockApps.forEach { app ->
-            DockAppItem(app = app, iconSize = iconSizeDp.dp, onClick = { onLaunchApp(app) })
+            androidx.compose.runtime.key(app.packageName) {
+                DockTile(
+                    label = app.label,
+                    accentColor = accentColor,
+                    moving = movingPackage == app.packageName,
+                    onClick = { onLaunchApp(app) },
+                    onLongClick = { onLongPressApp(app) },
+                    onMoveStep = onMoveStep,
+                    onMoveDone = onMoveDone
+                ) {
+                    AppIcon(app = app, size = iconSizeDp.dp)
+                }
+            }
         }
 
         DockUtilityItem(
             label = "Приложения",
             icon = Icons.Rounded.Apps,
-            colors = listOf(Color(0xFF4FACFE), Color(0xFF7B61FF)),
+            colors = listOf(Color(0xFF5AB8FF), Color(0xFF6A4DFF)),
             iconSize = iconSizeDp.dp,
+            accentColor = accentColor,
             onClick = onOpenAllApps
         )
         DockUtilityItem(
             label = "Настройки",
             icon = Icons.Rounded.Settings,
-            colors = listOf(Color(0xFFFFB347), Color(0xFFFF5E8A)),
+            colors = listOf(Color(0xFFFFC14D), Color(0xFFFF4F7B)),
             iconSize = iconSizeDp.dp,
+            accentColor = accentColor,
             onClick = onOpenLauncherSettings
         )
         DockUtilityItem(
             label = "Настройки ТВ",
             icon = Icons.Rounded.Tv,
-            colors = listOf(Color(0xFF34D399), Color(0xFF0EA5E9)),
+            colors = listOf(Color(0xFF3DE0A8), Color(0xFF0A8DEB)),
             iconSize = iconSizeDp.dp,
+            accentColor = accentColor,
             onClick = onOpenTvSettings
         )
     }
 }
 
+/**
+ * Плитка панели. Удержание OK (D-pad center) вызывает onLongClick; в режиме перемещения
+ * стрелки влево/вправо двигают приложение, OK завершает.
+ */
 @Composable
 private fun DockTile(
     label: String,
+    accentColor: Color,
+    moving: Boolean = false,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    onMoveStep: (Int) -> Unit = {},
+    onMoveDone: () -> Unit = {},
     content: @Composable () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    var longFired by remember { mutableStateOf(false) }
+    var downInMove by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(moving) {
+        if (moving) runCatching { focusRequester.requestFocus() }
+    }
+
+    val highlighted = focused || moving
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.14f else 1f,
+        targetValue = if (highlighted) 1.14f else 1f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium),
         label = "tileScale"
     )
-    val fill by animateFloatAsState(if (focused) 0.26f else 0f, label = "tileFill")
-    val labelAlpha by animateFloatAsState(if (focused) 1f else 0.0f, label = "tileLabel")
+    val fill by animateFloatAsState(if (highlighted) 0.26f else 0f, label = "tileFill")
+    val labelAlpha by animateFloatAsState(if (highlighted) 1f else 0f, label = "tileLabel")
 
     Column(
         modifier = Modifier
             .scale(scale)
             .clip(TileShape)
+            .focusRequester(focusRequester)
+            .onPreviewKeyEvent { e ->
+                val k = e.key
+                val isCenter = k == Key.DirectionCenter || k == Key.Enter || k == Key.NumPadEnter
+                if (moving) {
+                    when {
+                        e.type == KeyEventType.KeyDown && k == Key.DirectionLeft -> { onMoveStep(-1); true }
+                        e.type == KeyEventType.KeyDown && k == Key.DirectionRight -> { onMoveStep(1); true }
+                        e.type == KeyEventType.KeyDown && isCenter -> { downInMove = true; true }
+                        e.type == KeyEventType.KeyUp && isCenter -> {
+                            if (downInMove) { downInMove = false; onMoveDone() }
+                            true
+                        }
+                        else -> false
+                    }
+                } else if (isCenter && onLongClick != null) {
+                    if (e.type == KeyEventType.KeyDown) {
+                        val repeat = e.nativeKeyEvent.repeatCount
+                        if (repeat == 0) longFired = false
+                        if (repeat > 0 && !longFired) {
+                            longFired = true
+                            onLongClick()
+                        }
+                    } else if (e.type == KeyEventType.KeyUp) {
+                        if (!longFired) onClick()
+                        longFired = false
+                    }
+                    true
+                } else false
+            }
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .background(Color.White.copy(alpha = fill))
             .then(
-                if (focused) Modifier.border(
-                    2.dp,
-                    Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.45f))),
+                if (highlighted) Modifier.border(
+                    if (moving) 3.dp else 2.dp,
+                    if (moving) Brush.verticalGradient(listOf(accentColor, accentColor))
+                    else Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.45f))),
                     TileShape
                 ) else Modifier
             )
@@ -133,8 +207,8 @@ private fun DockTile(
         content()
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = label,
-            color = Color.White,
+            text = if (moving) "◀  ▶" else label,
+            color = if (moving) accentColor else Color.White,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
@@ -145,21 +219,15 @@ private fun DockTile(
 }
 
 @Composable
-private fun DockAppItem(app: AppInfo, iconSize: Dp, onClick: () -> Unit) {
-    DockTile(label = app.label, onClick = onClick) {
-        AppIcon(app = app, size = iconSize)
-    }
-}
-
-@Composable
 private fun DockUtilityItem(
     label: String,
     icon: ImageVector,
     colors: List<Color>,
     iconSize: Dp,
+    accentColor: Color,
     onClick: () -> Unit
 ) {
-    DockTile(label = label, onClick = onClick) {
+    DockTile(label = label, accentColor = accentColor, onClick = onClick) {
         Box(
             modifier = Modifier
                 .size(iconSize)
@@ -167,11 +235,28 @@ private fun DockUtilityItem(
                 .background(Brush.linearGradient(colors)),
             contentAlignment = Alignment.Center
         ) {
+            // глянцевый блик сверху
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0f), Color.Black.copy(alpha = 0.12f))
+                        )
+                    )
+            )
+            // мягкая тень глифа
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.Black.copy(alpha = 0.28f),
+                modifier = Modifier.size(iconSize * 0.6f).offset(y = 2.dp)
+            )
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = Color.White,
-                modifier = Modifier.size(iconSize * 0.5f)
+                modifier = Modifier.size(iconSize * 0.6f)
             )
         }
     }

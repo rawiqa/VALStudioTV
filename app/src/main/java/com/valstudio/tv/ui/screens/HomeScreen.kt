@@ -1,6 +1,8 @@
 package com.valstudio.tv.ui.screens
 
 import androidx.compose.foundation.background
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.valstudio.tv.ui.components.AppActionsDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -35,9 +43,17 @@ fun HomeScreen(
     onLaunchApp: (AppInfo) -> Unit,
     onOpenAllApps: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenTvSettings: () -> Unit
+    onOpenTvSettings: () -> Unit,
+    onRemoveFromDock: (AppInfo) -> Unit,
+    onMoveInDock: (String, Int) -> Unit,
+    onUninstall: (AppInfo) -> Unit
 ) {
     val accent = Color(settings.accentColorHex)
+    val context = LocalContext.current
+    var menuApp by remember { mutableStateOf<AppInfo?>(null) }
+    var movingPackage by remember { mutableStateOf<String?>(null) }
+
+    BackHandler(enabled = movingPackage != null) { movingPackage = null }
 
     CompositionLocalProvider(LocalPanelAlpha provides settings.dockOpacity) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -59,18 +75,21 @@ fun HomeScreen(
                 )
         )
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 40.dp, top = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (settings.showWeather) {
-                WeatherWidget(weather = weather)
-            }
-            if (settings.showCalendar) {
-                CalendarWidget()
-            }
+        if (settings.showCalendar) {
+            CalendarWidget(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 40.dp, top = 32.dp)
+            )
+        }
+
+        if (settings.showWeather) {
+            WeatherWidget(
+                weather = weather,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 32.dp)
+            )
         }
 
         NetworkStatus(
@@ -90,7 +109,7 @@ fun HomeScreen(
         }
 
         val clockPadding = when (settings.clockPosition) {
-            ClockPosition.TOP_CENTER -> Modifier.padding(top = 56.dp, bottom = 120.dp)
+            ClockPosition.TOP_CENTER -> Modifier.padding(top = 124.dp, bottom = 120.dp)
             ClockPosition.LEFT -> Modifier.padding(start = 52.dp, bottom = 100.dp)
             ClockPosition.RIGHT -> Modifier.padding(end = 52.dp, bottom = 100.dp)
             ClockPosition.CENTER -> Modifier.padding(bottom = 110.dp)
@@ -108,7 +127,11 @@ fun HomeScreen(
             iconSizeDp = settings.dockIconSizeDp,
             dockOpacity = settings.dockOpacity,
             accentColor = accent,
+            movingPackage = movingPackage,
             onLaunchApp = onLaunchApp,
+            onLongPressApp = { app -> menuApp = app },
+            onMoveStep = { delta -> movingPackage?.let { onMoveInDock(it, delta) } },
+            onMoveDone = { movingPackage = null },
             onOpenAllApps = onOpenAllApps,
             onOpenLauncherSettings = onOpenSettings,
             onOpenTvSettings = onOpenTvSettings,
@@ -116,6 +139,27 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp, start = 32.dp, end = 32.dp)
         )
+
+        menuApp?.let { app ->
+            AppActionsDialog(
+                app = app,
+                accentColor = accent,
+                onMove = {
+                    menuApp = null
+                    movingPackage = app.packageName
+                    Toast.makeText(context, "Стрелки ← → двигают приложение, OK — готово", Toast.LENGTH_LONG).show()
+                },
+                onRemoveFromDock = {
+                    menuApp = null
+                    onRemoveFromDock(app)
+                },
+                onUninstall = {
+                    menuApp = null
+                    onUninstall(app)
+                },
+                onDismiss = { menuApp = null }
+            )
+        }
     }
     }
 }
