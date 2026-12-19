@@ -5,6 +5,9 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -116,7 +119,8 @@ fun HomeScreen(
         ColumnLayout(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(end = 40.dp, top = 32.dp),
+                .padding(end = 40.dp, top = 32.dp)
+                .width(IntrinsicSize.Max),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -126,7 +130,7 @@ fun HomeScreen(
                 showVpn = settings.showVpnIndicator,
                 onClick = onOpenNetworkSettings
             )
-            SettingsPill(onClick = { showQuick = true })
+            SettingsPill(modifier = Modifier.fillMaxWidth(), onClick = { showQuick = true })
         }
 
         val clockAlignment = when (settings.clockPosition) {

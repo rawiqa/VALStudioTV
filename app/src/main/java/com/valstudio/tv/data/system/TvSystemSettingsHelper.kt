@@ -42,26 +42,19 @@ class TvSystemSettingsHelper(private val context: Context) {
     /** Встроенное приложение эфирного ТВ (антенна). Системные приложения у производителей называются по-разному, поэтому несколько попыток. */
     fun openLiveTv(): Boolean {
         val pm = context.packageManager
-        val candidates = mutableListOf<String>()
-        runCatching {
-            val tm = context.getSystemService(Context.TV_INPUT_SERVICE) as TvInputManager
-            tm.tvInputList
-                .filter { it.type == TvInputInfo.TYPE_TUNER }
-                .forEach { candidates += it.serviceInfo.packageName }
-        }
-        candidates += listOf(
+        // Xiaomi: системное приложение «Live TV» (com.mitv.livetv) — эфирные каналы с антенны
+        val candidates = mutableListOf(
+            "com.mitv.livetv",
             "com.google.android.tv",
             "com.mediatek.wwtv.tvcenter",
             "com.xiaomi.mitv.tvplayer",
-            "com.mitv.livetv",
             "com.droidlogic.tvlive"
         )
-        for (pkg in candidates.distinct()) {
+        for (pkg in candidates) {
             val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg)
             if (intent != null && launchSafe(intent)) return true
         }
-        return launchSafe(Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI)) ||
-            launchSafe(Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/channel")))
+        return false
     }
 
     fun openHomeLauncherPicker(): Boolean {

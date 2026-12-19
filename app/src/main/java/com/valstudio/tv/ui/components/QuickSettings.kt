@@ -50,7 +50,7 @@ fun SettingsPill(modifier: Modifier = Modifier, onClick: () -> Unit) {
             .tvFocusable(RoundedCornerShape(percent = 50), onClick)
             .glass3D(elevation = 20.dp)
             .padding(horizontal = 24.dp, vertical = 11.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -59,7 +59,6 @@ fun SettingsPill(modifier: Modifier = Modifier, onClick: () -> Unit) {
             tint = Color(0xFFF8FAFC),
             modifier = Modifier.size(20.dp)
         )
-        Text(text = "Настройки", color = Color(0xFFE2E8F0), fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
 
