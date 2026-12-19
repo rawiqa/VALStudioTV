@@ -355,7 +355,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onListInputs = { tvSettingsHelper.listInputs() },
                         onOpenInput = { input ->
-                            if (!tvSettingsHelper.openInput(input.id)) {
+                            if (!tvSettingsHelper.openInput(input)) {
                                 Toast.makeText(this, "Не удалось открыть вход ${input.label}", Toast.LENGTH_SHORT).show()
                             }
                         },

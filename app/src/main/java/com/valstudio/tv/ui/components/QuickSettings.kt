@@ -99,7 +99,12 @@ private fun GlassTile(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                Column {
+                    Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                    if (subtitle != null) {
+                        Text(subtitle, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1)
+                    }
+                }
             }
         }
     }
@@ -179,7 +184,10 @@ fun InputsDialog(
             Spacer(Modifier.height(4.dp))
             inputs.forEachIndexed { i, input ->
                 GlassTile(
-                    title = input.label, icon = Icons.Rounded.SettingsInputHdmi, big = false,
+                    title = input.label,
+                    subtitle = if (input.passthrough) null else input.id,
+                    icon = if (input.passthrough) Icons.Rounded.SettingsInputHdmi else Icons.Rounded.LiveTv,
+                    big = false,
                     modifier = Modifier.fillMaxWidth(),
                     requester = if (i == 0) first else null,
                     onClick = { if (System.currentTimeMillis() - openedAt > 400L) onPick(input) }
