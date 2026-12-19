@@ -75,12 +75,18 @@ fun AppDock(
     onOpenAllApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    // компактная панель: иконки на 20% меньше, ширина прежняя
+    val iconDp = (iconSizeDp * 0.8f).dp
+    Box(
         modifier = modifier
-            .widthIn(max = 780.dp)
-            .glassCapsule()
+            .widthIn(min = 620.dp, max = 780.dp)
+            .glassCapsule(),
+        contentAlignment = Alignment.Center
+    ) {
+    Row(
+        modifier = Modifier
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp, vertical = 18.dp),
+            .padding(horizontal = 30.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -97,7 +103,7 @@ fun AppDock(
                     onMoveStep = onMoveStep,
                     onMoveDone = onMoveDone
                 ) {
-                    AppIcon(app = app, size = iconSizeDp.dp)
+                    AppIcon(app = app, size = iconDp)
                 }
             }
         }
@@ -106,10 +112,11 @@ fun AppDock(
             label = "Приложения",
             icon = Icons.Rounded.Apps,
             colors = listOf(Color(0xFF5AB8FF), Color(0xFF6A4DFF)),
-            iconSize = iconSizeDp.dp,
+            iconSize = iconDp,
             accentColor = accentColor,
             onClick = onOpenAllApps
         )
+    }
     }
 }
 
@@ -204,15 +211,15 @@ private fun DockTile(
                     TileShape
                 ) else Modifier
             )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         content()
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = if (moving) "◀  ▶" else label,
             color = if (moving) accentColor else Color.White,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
