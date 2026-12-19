@@ -41,6 +41,7 @@ import com.valstudio.tv.data.system.WallpaperManagerHelper
 import com.valstudio.tv.ui.screens.AppDrawerScreen
 import com.valstudio.tv.ui.screens.HomeScreen
 import com.valstudio.tv.ui.screens.SettingsScreen
+import com.valstudio.tv.ui.screens.SettingsSection
 import com.valstudio.tv.ui.theme.ValStudioTvTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
             var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
             var showUpdateDialog by remember { mutableStateOf(false) }
             var showUpdateProgress by remember { mutableStateOf(false) }
+            var settingsStart by remember { mutableStateOf(SettingsSection.APPEARANCE) }
             var showInstallPermissionDialog by remember { mutableStateOf(false) }
 
             val wallpaperPickerLauncher = rememberLauncherForActivityResult(
@@ -310,7 +312,19 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onOpenAllApps = { currentRoute = ScreenRoute.APP_DRAWER },
-                        onOpenSettings = { currentRoute = ScreenRoute.SETTINGS },
+                        onOpenSettings = {
+                            settingsStart = SettingsSection.APPEARANCE
+                            currentRoute = ScreenRoute.SETTINGS
+                        },
+                        onOpenWeatherSettings = {
+                            settingsStart = SettingsSection.WEATHER
+                            currentRoute = ScreenRoute.SETTINGS
+                        },
+                        onOpenNetworkSettings = {
+                            if (!tvSettingsHelper.openWifiSettings() && !tvSettingsHelper.openSystemSettings()) {
+                                Toast.makeText(this, "Настройки сети недоступны", Toast.LENGTH_SHORT).show()
+                            }
+                        },
                         onRemoveFromDock = { app -> toggleDock(app.packageName) },
                         onMoveInDock = { pkg, delta -> moveDock(pkg, delta) },
                         onUninstall = { app ->
@@ -342,6 +356,7 @@ class MainActivity : ComponentActivity() {
                     )
 
                     ScreenRoute.SETTINGS -> SettingsScreen(
+                        initialSection = settingsStart,
                         settings = settings,
                         installedApps = installedApps,
                         dockPackages = dockPackageNames,

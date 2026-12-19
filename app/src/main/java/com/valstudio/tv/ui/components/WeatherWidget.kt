@@ -31,7 +31,8 @@ import kotlin.math.roundToInt
 @Composable
 fun WeatherWidget(
     weather: WeatherState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     val icon = when (weather.weatherCode) {
         0, 1 -> Icons.Rounded.WbSunny
@@ -43,6 +44,7 @@ fun WeatherWidget(
 
     Row(
         modifier = modifier
+            .tvFocusable(RoundedCornerShape(18.dp), onClick)
             .glass(RoundedCornerShape(18.dp))
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

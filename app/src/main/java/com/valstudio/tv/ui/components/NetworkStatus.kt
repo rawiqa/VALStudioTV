@@ -30,12 +30,14 @@ fun NetworkStatus(
     networkState: NetworkState,
     showWifi: Boolean,
     showVpn: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     if (!showWifi && !(showVpn && networkState.isVpnActive)) return
 
     Row(
         modifier = modifier
+            .tvFocusable(RoundedCornerShape(16.dp), onClick)
             .glass(RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),

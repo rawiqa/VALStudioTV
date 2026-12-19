@@ -68,6 +68,7 @@ fun AppDock(
     dockOpacity: Float,
     accentColor: Color,
     movingPackage: String?,
+    firstTileFocus: FocusRequester,
     onLaunchApp: (AppInfo) -> Unit,
     onLongPressApp: (AppInfo) -> Unit,
     onMoveStep: (Int) -> Unit,
@@ -92,6 +93,7 @@ fun AppDock(
                     accentColor = accentColor,
                     moving = movingPackage == app.packageName,
                     index = index,
+                    externalRequester = if (index == 0) firstTileFocus else null,
                     onClick = { onLaunchApp(app) },
                     onLongClick = { onLongPressApp(app) },
                     onMoveStep = onMoveStep,
@@ -140,6 +142,7 @@ private fun DockTile(
     accentColor: Color,
     moving: Boolean = false,
     index: Int = 0,
+    externalRequester: FocusRequester? = null,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     onMoveStep: (Int) -> Unit = {},
@@ -149,7 +152,8 @@ private fun DockTile(
     var focused by remember { mutableStateOf(false) }
     var longFired by remember { mutableStateOf(false) }
     var downInMove by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
+    val ownRequester = remember { FocusRequester() }
+    val focusRequester = externalRequester ?: ownRequester
     LaunchedEffect(moving) {
         if (moving) runCatching { focusRequester.requestFocus() }
     }

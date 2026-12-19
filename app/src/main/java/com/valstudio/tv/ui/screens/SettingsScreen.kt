@@ -66,7 +66,7 @@ import com.valstudio.tv.data.model.ClockPosition
 import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.data.model.WallpaperPreset
 
-private enum class SettingsSection(val title: String) {
+enum class SettingsSection(val title: String) {
     APPEARANCE("Внешний вид и обои"),
     CLOCK("Часы и дата"),
     WEATHER("Погода"),
@@ -99,9 +99,10 @@ fun SettingsScreen(
     onCheckUpdate: () -> Unit,
     onInstallUpdate: () -> Unit,
     onSearchCities: suspend (String) -> List<CityOption>,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    initialSection: SettingsSection = SettingsSection.APPEARANCE
 ) {
-    var activeSection by remember { mutableStateOf(SettingsSection.APPEARANCE) }
+    var activeSection by remember { mutableStateOf(initialSection) }
     val accent = Color(settings.accentColorHex)
     val context = LocalContext.current
     var showCitySearch by remember { mutableStateOf(false) }

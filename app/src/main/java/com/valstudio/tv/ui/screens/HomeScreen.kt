@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import com.valstudio.tv.ui.components.YearCalendarDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,8 @@ fun HomeScreen(
     onOpenAllApps: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenTvSettings: () -> Unit,
+    onOpenWeatherSettings: () -> Unit,
+    onOpenNetworkSettings: () -> Unit,
     onRemoveFromDock: (AppInfo) -> Unit,
     onMoveInDock: (String, Int) -> Unit,
     onUninstall: (AppInfo) -> Unit
@@ -52,6 +57,10 @@ fun HomeScreen(
     val context = LocalContext.current
     var menuApp by remember { mutableStateOf<AppInfo?>(null) }
     var movingPackage by remember { mutableStateOf<String?>(null) }
+    var showYear by remember { mutableStateOf(false) }
+    val dockFocus = remember { FocusRequester() }
+    // при входе на главный экран фокус сразу на нижней панели, а виджеты сверху достижимы стрелкой вверх
+    LaunchedEffect(Unit) { runCatching { dockFocus.requestFocus() } }
 
     BackHandler(enabled = movingPackage != null) { movingPackage = null }
 
@@ -77,6 +86,7 @@ fun HomeScreen(
 
         if (settings.showCalendar) {
             CalendarWidget(
+                onClick = { showYear = true },
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = 40.dp, top = 32.dp)
@@ -86,6 +96,7 @@ fun HomeScreen(
         if (settings.showWeather) {
             WeatherWidget(
                 weather = weather,
+                onClick = onOpenWeatherSettings,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 32.dp)
@@ -96,6 +107,7 @@ fun HomeScreen(
             networkState = networkState,
             showWifi = settings.showWifiIndicator,
             showVpn = settings.showVpnIndicator,
+            onClick = onOpenNetworkSettings,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = 40.dp, top = 32.dp)
@@ -128,6 +140,7 @@ fun HomeScreen(
             dockOpacity = settings.dockOpacity,
             accentColor = accent,
             movingPackage = movingPackage,
+            firstTileFocus = dockFocus,
             onLaunchApp = onLaunchApp,
             onLongPressApp = { app -> menuApp = app },
             onMoveStep = { delta -> movingPackage?.let { onMoveInDock(it, delta) } },
@@ -139,6 +152,10 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp, start = 32.dp, end = 32.dp)
         )
+
+        if (showYear) {
+            YearCalendarDialog(onDismiss = { showYear = false })
+        }
 
         menuApp?.let { app ->
             AppActionsDialog(
