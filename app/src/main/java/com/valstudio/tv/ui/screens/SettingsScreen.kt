@@ -48,6 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.valstudio.tv.ui.components.QrDialog
 import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.glass3D
@@ -111,6 +114,9 @@ fun SettingsScreen(
     var showCitySearch by remember { mutableStateOf(false) }
     var qrInfo by remember { mutableStateOf<QrInfo?>(null) }
 
+    val rightScroll = rememberScrollState()
+    val rightScope = rememberCoroutineScope()
+    val rightFocus = LocalFocusManager.current
     Box(modifier = Modifier.fillMaxSize()) {
     SeasonalWallpaper(settings)
     Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
@@ -166,7 +172,19 @@ fun SettingsScreen(
                 .fillMaxHeight()
                 .glass3D(cornerRadius = 28.dp, elevation = 24.dp, tint = 0.72f)
                 .padding(28.dp)
-                .verticalScroll(rememberScrollState()),
+                .onPreviewKeyEvent { e ->
+                    // стрелка вверх/вниз на крайнем пункте: фокус двигаться некуда, поэтому докручиваем панель до края сами
+                    if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionUp || e.key == Key.DirectionDown)) {
+                        val up = e.key == Key.DirectionUp
+                        if (!rightFocus.moveFocus(if (up) FocusDirection.Up else FocusDirection.Down)) {
+                            rightScope.launch {
+                                rightScroll.animateScrollTo(if (up) 0 else rightScroll.maxValue)
+                            }
+                        }
+                        true
+                    } else false
+                }
+                .verticalScroll(rightScroll),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
