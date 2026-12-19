@@ -47,6 +47,7 @@ import java.util.Locale
 
 private val CELL = 22.dp
 private val TodayGreen = Color(0xFF22C55E)
+private val WeekendRed = Color(0xFFEF4444)
 private val WeekDays = listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
 private fun currentDay(): Triple<Int, Int, Int> {
@@ -83,9 +84,9 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
         Text(text = title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(4.dp))
         Row {
-            WeekDays.forEach { label ->
+            WeekDays.forEachIndexed { i, label ->
                 Box(modifier = Modifier.size(CELL), contentAlignment = Alignment.Center) {
-                    Text(text = label, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+                    Text(text = label, color = if (i >= 5) WeekendRed.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
                 }
             }
         }
@@ -108,7 +109,7 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
                         if (d in 1..daysInMonth) {
                             Text(
                                 text = d.toString(),
-                                color = if (isToday) TodayGreen else Color.White,
+                                color = if (isToday) TodayGreen else if (c >= 5) WeekendRed else Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
                             )
@@ -203,9 +204,9 @@ private fun MonthGrid(year: Int, month: Int, todayDay: Int?, cell: Dp) {
         )
         Spacer(modifier = Modifier.height(3.dp))
         Row {
-            WeekDaysShort.forEach { label ->
+            WeekDaysShort.forEachIndexed { i, label ->
                 Box(modifier = Modifier.size(cell), contentAlignment = Alignment.Center) {
-                    Text(text = label, color = Color.White.copy(alpha = 0.55f), fontSize = daySp)
+                    Text(text = label, color = if (i >= 5) WeekendRed.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.55f), fontSize = daySp)
                 }
             }
         }
@@ -228,7 +229,7 @@ private fun MonthGrid(year: Int, month: Int, todayDay: Int?, cell: Dp) {
                         if (d in 1..daysInMonth) {
                             Text(
                                 text = d.toString(),
-                                color = if (isToday) TodayGreen else Color.White,
+                                color = if (isToday) TodayGreen else if (c >= 5) WeekendRed else Color.White,
                                 fontSize = daySp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
                             )
