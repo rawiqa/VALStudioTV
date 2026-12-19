@@ -1,5 +1,6 @@
 package com.valstudio.tv.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import com.valstudio.tv.R
 /** Стеклянное окно с QR-кодом: наведите камеру телефона, и ссылка откроется на телефоне. */
 @Composable
 fun QrDialog(
+    @DrawableRes imageRes: Int,
     title: String,
     caption: String,
     link: String,
@@ -50,7 +52,7 @@ fun QrDialog(
         ) {
             Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Image(
-                painter = painterResource(id = R.drawable.qr_lazybones),
+                painter = painterResource(id = imageRes),
                 contentDescription = "QR-код",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier

@@ -109,7 +109,7 @@ fun SettingsScreen(
     val accent = Color(settings.accentColorHex)
     val context = LocalContext.current
     var showCitySearch by remember { mutableStateOf(false) }
-    var showLazybonesQr by remember { mutableStateOf(false) }
+    var qrInfo by remember { mutableStateOf<QrInfo?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
     SeasonalWallpaper(settings)
@@ -490,10 +490,12 @@ fun SettingsScreen(
                     )
                     TvLinkItem(
                         title = "GitHub",
-                        value = "github.com/rawiqa/VALStudioTV",
+                        value = "QR-код · github.com/rawiqa/VALStudioTV",
                         accentColor = accent,
                         showGithubLogo = true,
-                        onClick = { openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_URL)), GITHUB_URL) }
+                        onClick = {
+                            qrInfo = QrInfo(R.drawable.qr_github, "GitHub: VAL STUDIO TV", "Наведите камеру телефона на QR-код, чтобы открыть репозиторий", GITHUB_URL)
+                        }
                     )
                     TvLinkItem(
                         title = "Почта",
@@ -509,9 +511,11 @@ fun SettingsScreen(
                     )
                     TvLinkItem(
                         title = "Telegram",
-                        value = "t.me/rawiqa",
+                        value = "QR-код · t.me/rawiqa",
                         accentColor = accent,
-                        onClick = { openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)), TELEGRAM_URL) }
+                        onClick = {
+                            qrInfo = QrInfo(R.drawable.qr_telegram, "Telegram автора", "Наведите камеру телефона на QR-код, чтобы написать мне в Telegram", TELEGRAM_URL)
+                        }
                     )
                     Text(
                         text = "Другое приложение от автора",
@@ -523,7 +527,9 @@ fun SettingsScreen(
                         title = "Lazybones — пульт для ТВ на телефон",
                         value = "Показать QR-код",
                         accentColor = accent,
-                        onClick = { showLazybonesQr = true }
+                        onClick = {
+                            qrInfo = QrInfo(R.drawable.qr_lazybones, "Lazybones — пульт для ТВ", "Наведите камеру телефона на QR-код, чтобы скачать пульт", LAZYBONES_URL)
+                        }
                     )
                     Text(
                         text = "Бесплатный пульт для Smart TV. Нажмите, наведите камеру телефона на QR-код, и страница скачивания откроется на телефоне.",
@@ -542,12 +548,13 @@ fun SettingsScreen(
     }
     }
 
-    if (showLazybonesQr) {
+    qrInfo?.let { info ->
         QrDialog(
-            title = "Lazybones — пульт для ТВ",
-            caption = "Наведите камеру телефона на QR-код, чтобы скачать пульт",
-            link = LAZYBONES_URL,
-            onDismiss = { showLazybonesQr = false }
+            imageRes = info.imageRes,
+            title = info.title,
+            caption = info.caption,
+            link = info.link,
+            onDismiss = { qrInfo = null }
         )
     }
 
@@ -685,6 +692,13 @@ private fun TvActionItem(
 
 private const val GITHUB_URL = "https://github.com/rawiqa/VALStudioTV"
 private const val TELEGRAM_URL = "https://t.me/rawiqa"
+private data class QrInfo(
+    @androidx.annotation.DrawableRes val imageRes: Int,
+    val title: String,
+    val caption: String,
+    val link: String
+)
+
 private const val LAZYBONES_URL = "https://github.com/rawiqa/Lazybones/releases/latest"
 private const val EMAIL = "rawiqa@gmail.com"
 
