@@ -15,6 +15,8 @@
 <p align="center">
   <a href="https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml"><img src="https://github.com/rawiqa/VALStudioTV/actions/workflows/build.yml/badge.svg" alt="Build APK"></a>
   <a href="https://github.com/rawiqa/VALStudioTV/releases/latest"><img src="https://img.shields.io/github/v/release/rawiqa/VALStudioTV?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Последняя версия"></a>
+  <a href="https://github.com/rawiqa/VALStudioTV/releases"><img src="https://img.shields.io/github/downloads/rawiqa/VALStudioTV/total?label=%D1%81%D0%BA%D0%B0%D1%87%D0%B0%D0%BD%D0%BE&color=E50914" alt="Всего скачиваний"></a>
+  <a href="https://github.com/rawiqa/VALStudioTV/releases/latest"><img src="https://img.shields.io/github/downloads/rawiqa/VALStudioTV/latest/total?label=%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D1%8F%D1%8F%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=3DDC84" alt="Скачиваний последней версии"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84" alt="Android 6.0+">
 </p>
