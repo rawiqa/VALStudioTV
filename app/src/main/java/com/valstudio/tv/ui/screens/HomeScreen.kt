@@ -105,7 +105,8 @@ fun HomeScreen(
                 onClick = { showYear = true },
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = 26.dp)
+                    // центр календаря на одной линии с плашкой часов
+                    .padding(start = 26.dp, bottom = 136.dp)
             )
         }
 
