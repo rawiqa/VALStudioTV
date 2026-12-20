@@ -45,6 +45,9 @@
     <td width="50%"><img src="docs/screenshots/06-settings.webp" alt="Настройки лаунчера"><br><sub>Настройки лаунчера: обои по временам года</sub></td>
     <td width="50%"><img src="docs/screenshots/07-about.webp" alt="О приложении"><br><sub>О приложении: автор, контакты и QR-коды</sub></td>
   </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/screenshots/08-update.webp" alt="Окно обновления" width="50%"><br><sub>Автообновление: окно со списком изменений</sub></td>
+  </tr>
 </table>
 
 ### Времена года
@@ -62,7 +65,7 @@
   </tr>
 </table>
 
-Скоро добавим ещё скриншот окна обновления со списком изменений. Правила для скриншотов — в [`docs/screenshots`](docs/screenshots/README.md).
+Правила для скриншотов — в [`docs/screenshots`](docs/screenshots/README.md).
 
 ## Возможности
 
