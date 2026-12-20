@@ -139,7 +139,7 @@ fun AppDock(
         }
 
         DockUtilityItem(
-            label = "Приложения",
+            label = "Все",
             icon = Icons.Rounded.Apps,
             colors = listOf(Color(0xFF5AB8FF), Color(0xFF6A4DFF)),
             iconSize = iconDp,

@@ -187,6 +187,7 @@ fun formatReleaseNotes(raw: String): String {
     val lines = raw.replace("\r", "").lines()
         .map { it.trim() }
         .filter { it.isNotEmpty() }
+        .filterNot { it.startsWith("Full Changelog", ignoreCase = true) || it.startsWith("**Full Changelog", ignoreCase = true) }
         .map { line ->
             val clean = line.trimStart('#', ' ').replace("**", "").replace("`", "")
             if (clean.startsWith("- ") || clean.startsWith("* ")) "• " + clean.substring(2) else clean
