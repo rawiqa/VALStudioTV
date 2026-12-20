@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import com.valstudio.tv.ui.components.NewYearCountdown
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -140,19 +143,27 @@ fun HomeScreen(
             ClockPosition.RIGHT -> Alignment.CenterEnd
         }
 
+        // когда включён таймер «До Нового года», блок часов поднимаем, чтобы часы остались на прежнем месте
+        val timerShift = if (settings.showNewYearTimer) 66.dp else 0.dp
         val clockPadding = when (settings.clockPosition) {
             ClockPosition.TOP_CENTER -> Modifier.padding(top = 124.dp, bottom = 120.dp)
-            ClockPosition.LEFT -> Modifier.padding(start = 52.dp, bottom = 100.dp)
-            ClockPosition.RIGHT -> Modifier.padding(end = 52.dp, bottom = 100.dp)
-            ClockPosition.CENTER -> Modifier.padding(bottom = 110.dp)
+            ClockPosition.LEFT -> Modifier.padding(start = 52.dp, bottom = 100.dp - timerShift)
+            ClockPosition.RIGHT -> Modifier.padding(end = 52.dp, bottom = 100.dp - timerShift)
+            ClockPosition.CENTER -> Modifier.padding(bottom = 110.dp - timerShift)
         }
 
-        ClockWidget(
-            settings = settings,
+        Column(
             modifier = Modifier
                 .align(clockAlignment)
-                .then(clockPadding)
-        )
+                .then(clockPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            ClockWidget(settings = settings)
+            if (settings.showNewYearTimer) {
+                Spacer(modifier = Modifier.height(10.dp))
+                NewYearCountdown()
+            }
+        }
 
         AppDock(
             dockApps = dockApps,

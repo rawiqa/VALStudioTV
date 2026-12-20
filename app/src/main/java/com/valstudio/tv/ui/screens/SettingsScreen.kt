@@ -235,6 +235,12 @@ fun SettingsScreen(
                         onClick = { onUpdateSettings { it.copy(showCalendar = !it.showCalendar) } }
                     )
                     TvActionItem(
+                        title = "Таймер «До Нового года» под часами",
+                        value = if (settings.showNewYearTimer) "Вкл" else "Выкл",
+                        accentColor = accent,
+                        onClick = { onUpdateSettings { it.copy(showNewYearTimer = !it.showNewYearTimer) } }
+                    )
+                    TvActionItem(
                         title = "Размер часов",
                         value = "${settings.clockSizeSp.toInt()} sp",
                         accentColor = accent,

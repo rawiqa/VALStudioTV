@@ -47,6 +47,7 @@ class SettingsRepository(private val context: Context) {
 
         val SHOW_WIFI = booleanPreferencesKey("show_wifi")
         val SHOW_CALENDAR = booleanPreferencesKey("show_calendar")
+        val SHOW_NY_TIMER = booleanPreferencesKey("show_new_year_timer")
         val SHOW_VPN = booleanPreferencesKey("show_vpn")
 
         val WALLPAPER_PRESET = stringPreferencesKey("wallpaper_preset")
@@ -75,6 +76,7 @@ class SettingsRepository(private val context: Context) {
             dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
             showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
             showCalendar = prefs[Keys.SHOW_CALENDAR] ?: true,
+            showNewYearTimer = prefs[Keys.SHOW_NY_TIMER] ?: true,
             showVpnIndicator = prefs[Keys.SHOW_VPN] ?: true,
             wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.AUTO,
             customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
@@ -115,6 +117,7 @@ class SettingsRepository(private val context: Context) {
                 dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
                 showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
             showCalendar = prefs[Keys.SHOW_CALENDAR] ?: true,
+            showNewYearTimer = prefs[Keys.SHOW_NY_TIMER] ?: true,
                 showVpnIndicator = prefs[Keys.SHOW_VPN] ?: true,
                 wallpaperPreset = prefs[Keys.WALLPAPER_PRESET]?.let { runCatching { WallpaperPreset.valueOf(it) }.getOrNull() } ?: WallpaperPreset.AUTO,
                 customWallpaperPath = prefs[Keys.CUSTOM_WALLPAPER],
@@ -139,6 +142,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.DOCK_OPACITY] = next.dockOpacity
             prefs[Keys.SHOW_WIFI] = next.showWifiIndicator
             prefs[Keys.SHOW_CALENDAR] = next.showCalendar
+            prefs[Keys.SHOW_NY_TIMER] = next.showNewYearTimer
             prefs[Keys.SHOW_VPN] = next.showVpnIndicator
             prefs[Keys.WALLPAPER_PRESET] = next.wallpaperPreset.name
             if (next.customWallpaperPath != null) {
