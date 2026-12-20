@@ -52,6 +52,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.width
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.valstudio.tv.data.model.AppInfo
@@ -75,35 +78,62 @@ fun AppDock(
     onOpenAllApps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // компактная панель: иконки на 20% меньше, ширина прежняя
+    // Все плитки одной ширины, расстояния между ними одинаковые. В окне ровно 8 приложений,
+    // кнопка «Приложения» закреплена справа и всегда на виду. Дальше приложения листаются целыми плитками.
     val iconDp = (iconSizeDp * 0.8f).dp
-    Box(
-        modifier = modifier
-            .widthIn(min = 620.dp, max = 780.dp)
-            .glassCapsule(),
-        contentAlignment = Alignment.Center
-    ) {
+    val tileW = iconDp + 20.dp
+    val gap = 10.dp
+    val maxVisible = 8
+    val visible = minOf(dockApps.size, maxVisible)
+    val viewportW = if (visible == 0) 0.dp else tileW * visible + gap * (visible - 1) + 12.dp
+
+    val scroll = rememberScrollState()
+    val stepPx = with(LocalDensity.current) { (tileW + gap).toPx() }
+    var firstVisible by remember { mutableStateOf(0) }
+    val reveal: (Int) -> Unit = { idx ->
+        if (idx < firstVisible) firstVisible = idx
+        else if (idx > firstVisible + maxVisible - 1) firstVisible = idx - (maxVisible - 1)
+    }
+    LaunchedEffect(firstVisible, dockApps.size) {
+        val maxFirst = (dockApps.size - maxVisible).coerceAtLeast(0)
+        if (firstVisible > maxFirst) firstVisible = maxFirst
+        scroll.animateScrollTo((firstVisible * stepPx).roundToInt())
+    }
+
     Row(
-        modifier = Modifier
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 30.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .glassCapsule()
+            .padding(horizontal = 28.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        dockApps.forEachIndexed { index, app ->
-            androidx.compose.runtime.key(app.packageName) {
-                DockTile(
-                    label = app.label,
-                    accentColor = accentColor,
-                    moving = movingPackage == app.packageName,
-                    index = index,
-                    externalRequester = if (index == 0) firstTileFocus else null,
-                    onClick = { onLaunchApp(app) },
-                    onLongClick = { onLongPressApp(app) },
-                    onMoveStep = onMoveStep,
-                    onMoveDone = onMoveDone
-                ) {
-                    AppIcon(app = app, size = iconDp)
+        if (visible > 0) {
+            Row(
+                modifier = Modifier
+                    .width(viewportW)
+                    .horizontalScroll(scroll, enabled = false)
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                dockApps.forEachIndexed { index, app ->
+                    androidx.compose.runtime.key(app.packageName) {
+                        DockTile(
+                            label = app.label,
+                            accentColor = accentColor,
+                            tileWidth = tileW,
+                            moving = movingPackage == app.packageName,
+                            index = index,
+                            externalRequester = if (index == 0) firstTileFocus else null,
+                            onReveal = reveal,
+                            onClick = { onLaunchApp(app) },
+                            onLongClick = { onLongPressApp(app) },
+                            onMoveStep = onMoveStep,
+                            onMoveDone = onMoveDone
+                        ) {
+                            AppIcon(app = app, size = iconDp)
+                        }
+                    }
                 }
             }
         }
@@ -113,10 +143,11 @@ fun AppDock(
             icon = Icons.Rounded.Apps,
             colors = listOf(Color(0xFF5AB8FF), Color(0xFF6A4DFF)),
             iconSize = iconDp,
+            tileWidth = tileW,
             accentColor = accentColor,
+            externalRequester = if (dockApps.isEmpty()) firstTileFocus else null,
             onClick = onOpenAllApps
         )
-    }
     }
 }
 
@@ -129,9 +160,11 @@ fun AppDock(
 private fun DockTile(
     label: String,
     accentColor: Color,
+    tileWidth: Dp,
     moving: Boolean = false,
     index: Int = 0,
     externalRequester: FocusRequester? = null,
+    onReveal: (Int) -> Unit = {},
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
     onMoveStep: (Int) -> Unit = {},
@@ -147,13 +180,9 @@ private fun DockTile(
         if (moving) runCatching { focusRequester.requestFocus() }
     }
 
-    // при перемещении прокручиваем панель за приложением, чтобы оно всегда оставалось на экране
-    val bringIntoView = remember { BringIntoViewRequester() }
+    // при перемещении панель листается за приложением, чтобы оно всегда оставалось на экране
     LaunchedEffect(moving, index) {
-        if (moving) {
-            delay(60)
-            runCatching { bringIntoView.bringIntoView() }
-        }
+        if (moving) onReveal(index)
     }
 
     val highlighted = focused || moving
@@ -167,7 +196,7 @@ private fun DockTile(
 
     Column(
         modifier = Modifier
-            .bringIntoViewRequester(bringIntoView)
+            .width(tileWidth)
             .scale(scale)
             .clip(TileShape)
             .focusRequester(focusRequester)
@@ -200,7 +229,10 @@ private fun DockTile(
                     true
                 } else false
             }
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onReveal(index)
+            }
             .clickable(onClick = onClick)
             .background(Color.White.copy(alpha = fill))
             .then(
@@ -211,7 +243,7 @@ private fun DockTile(
                     TileShape
                 ) else Modifier
             )
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         content()
@@ -234,10 +266,12 @@ private fun DockUtilityItem(
     icon: ImageVector,
     colors: List<Color>,
     iconSize: Dp,
+    tileWidth: Dp,
     accentColor: Color,
+    externalRequester: FocusRequester? = null,
     onClick: () -> Unit
 ) {
-    DockTile(label = label, accentColor = accentColor, onClick = onClick) {
+    DockTile(label = label, accentColor = accentColor, tileWidth = tileWidth, externalRequester = externalRequester, onClick = onClick) {
         Box(
             modifier = Modifier
                 .size(iconSize)
