@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.valstudio.tv.data.model.NetworkState
 
+private val WifiGreen = Color(0xFF22C55E)
+
 @Composable
 fun NetworkStatus(
     networkState: NetworkState,
@@ -48,13 +50,13 @@ fun NetworkStatus(
                 Icon(
                     imageVector = if (networkState.isWifiConnected) Icons.Rounded.Wifi else Icons.Rounded.WifiOff,
                     contentDescription = if (networkState.isWifiConnected) "Wi-Fi подключён" else "Wi-Fi отключён",
-                    tint = if (networkState.isWifiConnected) Color(0xFFF8FAFC) else Color(0xFF64748B),
+                    tint = if (networkState.isWifiConnected) WifiGreen else Color(0xFF64748B),
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = if (networkState.isWifiConnected) "Wi-Fi" else "Нет сети",
-                    color = if (networkState.isWifiConnected) Color(0xFFE2E8F0) else Color(0xFF94A3B8),
+                    color = if (networkState.isWifiConnected) WifiGreen else Color(0xFF94A3B8),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )

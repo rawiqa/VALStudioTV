@@ -104,8 +104,8 @@ fun HomeScreen(
             CalendarWidget(
                 onClick = { showYear = true },
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 26.dp, top = 26.dp)
+                    .align(Alignment.CenterStart)
+                    .padding(start = 26.dp)
             )
         }
 
@@ -119,22 +119,24 @@ fun HomeScreen(
             )
         }
 
-        ColumnLayout(
+        // шестерёнка слева сверху, Wi-Fi справа сверху: зеркально, плашки одного размера
+        SettingsPill(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 40.dp, top = 32.dp)
+                .width(106.dp),
+            onClick = { showQuick = true }
+        )
+
+        NetworkStatus(
+            networkState = networkState,
+            showWifi = settings.showWifiIndicator,
+            showVpn = settings.showVpnIndicator,
+            onClick = onOpenNetworkSettings,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(end = 40.dp, top = 32.dp)
-                .width(IntrinsicSize.Max),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            NetworkStatus(
-                networkState = networkState,
-                showWifi = settings.showWifiIndicator,
-                showVpn = settings.showVpnIndicator,
-                onClick = onOpenNetworkSettings
-            )
-            SettingsPill(modifier = Modifier.fillMaxWidth(), onClick = { showQuick = true })
-        }
+        )
 
         val clockAlignment = when (settings.clockPosition) {
             ClockPosition.CENTER -> Alignment.Center
