@@ -65,6 +65,7 @@ fun NewYearCountdown(modifier: Modifier = Modifier) {
         }
     }
     val greeting = now.get(Calendar.MONTH) == Calendar.JANUARY && now.get(Calendar.DAY_OF_MONTH) <= 10
+    val holiday = RuHolidays.nameOf(now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH))
     val left = untilNewYear(now)
 
     Row(
@@ -75,7 +76,20 @@ fun NewYearCountdown(modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         ChristmasTree(modifier = Modifier.size(width = 34.dp, height = 42.dp))
-        if (greeting) {
+        if (holiday != null) {
+            Text(
+                text = "Сегодня праздник",
+                color = Color(0xFFE2E8F0),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = holiday,
+                color = HolidayPink,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        } else if (greeting) {
             Text(
                 text = "С Новым годом!",
                 color = Color.White,

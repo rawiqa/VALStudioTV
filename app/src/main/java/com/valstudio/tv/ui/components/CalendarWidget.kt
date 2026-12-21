@@ -95,13 +95,15 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
                 for (c in 0 until 7) {
                     val d = r * 7 + c - offset + 1
                     val isToday = d == day
+                    val isHoliday = d in 1..daysInMonth && RuHolidays.isHoliday(month, d)
+                    val todayColor = if (isHoliday) HolidayPink else TodayGreen
                     Box(
                         modifier = Modifier
                             .size(CELL)
                             .then(
                                 if (isToday) Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(TodayGreen.copy(alpha = 0.22f))
+                                    .background(todayColor.copy(alpha = 0.22f))
                                 else Modifier
                             ),
                         contentAlignment = Alignment.Center
@@ -109,7 +111,7 @@ fun CalendarWidget(modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
                         if (d in 1..daysInMonth) {
                             Text(
                                 text = d.toString(),
-                                color = if (isToday) TodayGreen else if (c >= 5) WeekendRed else Color.White,
+                                color = if (isToday) todayColor else if (isHoliday) HolidayPink else if (c >= 5) WeekendRed else Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
                             )
@@ -215,13 +217,15 @@ private fun MonthGrid(year: Int, month: Int, todayDay: Int?, cell: Dp) {
                 for (c in 0 until 7) {
                     val d = r * 7 + c - offset + 1
                     val isToday = todayDay != null && d == todayDay
+                    val isHoliday = d in 1..daysInMonth && RuHolidays.isHoliday(month, d)
+                    val todayColor = if (isHoliday) HolidayPink else TodayGreen
                     Box(
                         modifier = Modifier
                             .size(cell)
                             .then(
                                 if (isToday) Modifier
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(TodayGreen.copy(alpha = 0.22f))
+                                    .background(todayColor.copy(alpha = 0.22f))
                                 else Modifier
                             ),
                         contentAlignment = Alignment.Center
@@ -229,7 +233,7 @@ private fun MonthGrid(year: Int, month: Int, todayDay: Int?, cell: Dp) {
                         if (d in 1..daysInMonth) {
                             Text(
                                 text = d.toString(),
-                                color = if (isToday) TodayGreen else if (c >= 5) WeekendRed else Color.White,
+                                color = if (isToday) todayColor else if (isHoliday) HolidayPink else if (c >= 5) WeekendRed else Color.White,
                                 fontSize = daySp,
                                 fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal
                             )
