@@ -70,6 +70,7 @@ data class LauncherSettings(
     val dockOpacity: Float = 0.42f,
     val showWifiIndicator: Boolean = true,
     val showVpnIndicator: Boolean = true,
+    val showClock: Boolean = true,
     val showCalendar: Boolean = true,
     val showNewYearTimer: Boolean = true,
     val glassIconTiles: Boolean = true,

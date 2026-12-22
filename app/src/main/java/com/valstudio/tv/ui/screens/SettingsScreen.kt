@@ -235,13 +235,19 @@ fun SettingsScreen(
 
                 SettingsSection.CLOCK -> {
                     TvActionItem(
+                        title = "Часы на главном экране",
+                        value = if (settings.showClock) "Вкл" else "Выкл",
+                        accentColor = accent,
+                        onClick = { onUpdateSettings { it.copy(showClock = !it.showClock) } }
+                    )
+                    TvActionItem(
                         title = "Календарь на главном экране",
                         value = if (settings.showCalendar) "Вкл" else "Выкл",
                         accentColor = accent,
                         onClick = { onUpdateSettings { it.copy(showCalendar = !it.showCalendar) } }
                     )
                     TvActionItem(
-                        title = "Таймер «До Нового года» под часами",
+                        title = "Плашка с таймером под часами (Новый год / лето)",
                         value = if (settings.showNewYearTimer) "Вкл" else "Выкл",
                         accentColor = accent,
                         onClick = { onUpdateSettings { it.copy(showNewYearTimer = !it.showNewYearTimer) } }

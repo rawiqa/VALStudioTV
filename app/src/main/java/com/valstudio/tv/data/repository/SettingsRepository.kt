@@ -46,6 +46,7 @@ class SettingsRepository(private val context: Context) {
         val DOCK_OPACITY = floatPreferencesKey("dock_opacity")
 
         val SHOW_WIFI = booleanPreferencesKey("show_wifi")
+        val SHOW_CLOCK = booleanPreferencesKey("show_clock")
         val SHOW_CALENDAR = booleanPreferencesKey("show_calendar")
         val SHOW_NY_TIMER = booleanPreferencesKey("show_new_year_timer")
         val GLASS_TILES = booleanPreferencesKey("glass_icon_tiles")
@@ -76,6 +77,7 @@ class SettingsRepository(private val context: Context) {
             dockIconSizeDp = prefs[Keys.DOCK_ICON_SIZE] ?: 64f,
             dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
             showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
+            showClock = prefs[Keys.SHOW_CLOCK] ?: true,
             showCalendar = prefs[Keys.SHOW_CALENDAR] ?: true,
             showNewYearTimer = prefs[Keys.SHOW_NY_TIMER] ?: true,
             glassIconTiles = prefs[Keys.GLASS_TILES] ?: true,
@@ -118,6 +120,7 @@ class SettingsRepository(private val context: Context) {
                 dockIconSizeDp = prefs[Keys.DOCK_ICON_SIZE] ?: 64f,
                 dockOpacity = prefs[Keys.DOCK_OPACITY] ?: 0.42f,
                 showWifiIndicator = prefs[Keys.SHOW_WIFI] ?: true,
+            showClock = prefs[Keys.SHOW_CLOCK] ?: true,
             showCalendar = prefs[Keys.SHOW_CALENDAR] ?: true,
             showNewYearTimer = prefs[Keys.SHOW_NY_TIMER] ?: true,
             glassIconTiles = prefs[Keys.GLASS_TILES] ?: true,
@@ -144,6 +147,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.DOCK_ICON_SIZE] = next.dockIconSizeDp
             prefs[Keys.DOCK_OPACITY] = next.dockOpacity
             prefs[Keys.SHOW_WIFI] = next.showWifiIndicator
+            prefs[Keys.SHOW_CLOCK] = next.showClock
             prefs[Keys.SHOW_CALENDAR] = next.showCalendar
             prefs[Keys.SHOW_NY_TIMER] = next.showNewYearTimer
             prefs[Keys.GLASS_TILES] = next.glassIconTiles

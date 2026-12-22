@@ -147,7 +147,7 @@ fun HomeScreen(
         }
 
         // когда включён таймер «До Нового года», блок часов поднимаем, чтобы часы остались на прежнем месте
-        val timerShift = if (settings.showNewYearTimer) 66.dp else 0.dp
+        val timerShift = if (settings.showNewYearTimer && settings.showClock) 66.dp else 0.dp
         val clockPadding = when (settings.clockPosition) {
             ClockPosition.TOP_CENTER -> Modifier.padding(top = 124.dp, bottom = 120.dp)
             ClockPosition.LEFT -> Modifier.padding(start = 52.dp, bottom = 100.dp - timerShift)
@@ -155,16 +155,18 @@ fun HomeScreen(
             ClockPosition.CENTER -> Modifier.padding(bottom = 110.dp - timerShift)
         }
 
-        Column(
-            modifier = Modifier
-                .align(clockAlignment)
-                .then(clockPadding),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ClockWidget(settings = settings)
-            if (settings.showNewYearTimer) {
-                Spacer(modifier = Modifier.height(10.dp))
-                NewYearCountdown()
+        if (settings.showClock || settings.showNewYearTimer) {
+            Column(
+                modifier = Modifier
+                    .align(clockAlignment)
+                    .then(clockPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (settings.showClock) ClockWidget(settings = settings)
+                if (settings.showNewYearTimer) {
+                    if (settings.showClock) Spacer(modifier = Modifier.height(10.dp))
+                    NewYearCountdown()
+                }
             }
         }
 
