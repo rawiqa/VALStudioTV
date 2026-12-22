@@ -138,3 +138,75 @@ fun Modifier.glass3D(cornerRadius: Dp? = null, elevation: Dp = 30.dp, tint: Floa
             )
         }
 }
+
+/**
+ * Квадратная стеклянная плашка под иконку приложения: тёмное прозрачное тело, диагональный блик
+ * из левого верхнего угла, тёмный внутренний контур и яркая скошенная кромка (сверху ярче, снизу темнее).
+ */
+fun Modifier.glassTile(cornerRadius: Dp = 15.dp): Modifier {
+    val shape = RoundedCornerShape(cornerRadius)
+    return this
+        .shadow(
+            elevation = 6.dp,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Black,
+            spotColor = Color.Black
+        )
+        .clip(shape)
+        .background(Color(0xFF07090D).copy(alpha = 0.62f))
+        .drawBehind {
+            val w = size.width
+            val h = size.height
+            val r = minOf(cornerRadius.toPx(), minOf(w, h) / 2f)
+            val px = 1.dp.toPx()
+
+            // диагональный блик от левого верхнего угла
+            drawRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.34f),
+                        Color.White.copy(alpha = 0.08f),
+                        Color.Transparent,
+                        Color(0xFF7DB4FF).copy(alpha = 0.16f)
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(w, h)
+                )
+            )
+            // верхний мягкий блик
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0f)),
+                    startY = h * 0.04f,
+                    endY = h * 0.45f
+                ),
+                topLeft = Offset(r * 0.5f, h * 0.04f),
+                size = Size(w - r, h * 0.41f),
+                cornerRadius = CornerRadius(r * 0.7f)
+            )
+            // тёмный внутренний контур — толщина стекла
+            drawRoundRect(
+                color = Color.Black.copy(alpha = 0.40f),
+                topLeft = Offset(2.5f * px, 2.5f * px),
+                size = Size(w - 5f * px, h - 5f * px),
+                cornerRadius = CornerRadius(r - 2.5f * px),
+                style = Stroke(width = 2.5f * px)
+            )
+            // яркая скошенная кромка
+            drawRoundRect(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.95f),
+                        Color.White.copy(alpha = 0.30f),
+                        Color.White.copy(alpha = 0.16f),
+                        Color.White.copy(alpha = 0.60f)
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(w, h)
+                ),
+                cornerRadius = CornerRadius(r),
+                style = Stroke(width = 1.6f * px)
+            )
+        }
+}

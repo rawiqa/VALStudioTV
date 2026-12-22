@@ -172,6 +172,7 @@ fun HomeScreen(
             dockApps = dockApps,
             iconSizeDp = settings.dockIconSizeDp,
             dockOpacity = settings.dockOpacity,
+            glassTiles = settings.glassIconTiles,
             accentColor = accent,
             movingPackage = movingPackage,
             firstTileFocus = dockFocus,

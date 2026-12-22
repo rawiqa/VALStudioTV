@@ -68,6 +68,7 @@ fun AppDock(
     dockApps: List<AppInfo>,
     iconSizeDp: Float,
     dockOpacity: Float,
+    glassTiles: Boolean = false,
     accentColor: Color,
     movingPackage: String?,
     firstTileFocus: FocusRequester,
@@ -82,6 +83,9 @@ fun AppDock(
     // кнопка «Приложения» закреплена справа и всегда на виду. Дальше приложения листаются целыми плитками.
     val iconDp = (iconSizeDp * 0.8f).dp
     val tileW = iconDp + 20.dp
+    // со стеклянной плашкой иконка чуть меньше и лежит внутри квадрата
+    val plateDp = iconDp + 10.dp
+    val innerDp = iconDp * 0.84f
     val gap = 10.dp
     val maxVisible = 8
     val visible = minOf(dockApps.size, maxVisible)
@@ -131,7 +135,11 @@ fun AppDock(
                             onMoveStep = onMoveStep,
                             onMoveDone = onMoveDone
                         ) {
-                            AppIcon(app = app, size = iconDp)
+                            if (glassTiles) {
+                                GlassIconPlate(plate = plateDp) { AppIcon(app = app, size = innerDp) }
+                            } else {
+                                AppIcon(app = app, size = iconDp)
+                            }
                         }
                     }
                 }
@@ -143,6 +151,7 @@ fun AppDock(
             icon = Icons.Rounded.Apps,
             colors = listOf(Color(0xFF5AB8FF), Color(0xFF6A4DFF)),
             iconSize = iconDp,
+            glassTiles = glassTiles,
             tileWidth = tileW,
             accentColor = accentColor,
             externalRequester = if (dockApps.isEmpty()) firstTileFocus else null,
@@ -260,6 +269,19 @@ private fun DockTile(
     }
 }
 
+/** Квадратная стеклянная плашка под иконку. */
+@Composable
+private fun GlassIconPlate(plate: Dp, content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(plate)
+            .glassTile(),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
+}
+
 @Composable
 private fun DockUtilityItem(
     label: String,
@@ -268,13 +290,15 @@ private fun DockUtilityItem(
     iconSize: Dp,
     tileWidth: Dp,
     accentColor: Color,
+    glassTiles: Boolean = false,
     externalRequester: FocusRequester? = null,
     onClick: () -> Unit
 ) {
-    DockTile(label = label, accentColor = accentColor, tileWidth = tileWidth, externalRequester = externalRequester, onClick = onClick) {
+    @Composable
+    fun Glyph(size: Dp) {
         Box(
             modifier = Modifier
-                .size(iconSize)
+                .size(size)
                 .clip(IconShape)
                 .background(Brush.linearGradient(colors)),
             contentAlignment = Alignment.Center
@@ -294,14 +318,22 @@ private fun DockUtilityItem(
                 imageVector = icon,
                 contentDescription = null,
                 tint = Color.Black.copy(alpha = 0.28f),
-                modifier = Modifier.size(iconSize * 0.6f).offset(y = 2.dp)
+                modifier = Modifier.size(size * 0.6f).offset(y = 2.dp)
             )
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = Color.White,
-                modifier = Modifier.size(iconSize * 0.6f)
+                modifier = Modifier.size(size * 0.6f)
             )
+        }
+    }
+
+    DockTile(label = label, accentColor = accentColor, tileWidth = tileWidth, externalRequester = externalRequester, onClick = onClick) {
+        if (glassTiles) {
+            GlassIconPlate(plate = iconSize + 10.dp) { Glyph(iconSize * 0.84f) }
+        } else {
+            Glyph(iconSize)
         }
     }
 }
