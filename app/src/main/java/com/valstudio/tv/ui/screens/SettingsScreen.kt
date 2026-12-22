@@ -52,6 +52,8 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.valstudio.tv.ui.components.QrDialog
+import com.valstudio.tv.ui.components.CoffeeButton
+import com.valstudio.tv.ui.components.CoffeeDialog
 import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.glass3D
 import androidx.compose.ui.input.key.Key
@@ -113,6 +115,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     var showCitySearch by remember { mutableStateOf(false) }
     var qrInfo by remember { mutableStateOf<QrInfo?>(null) }
+    var showCoffee by remember { mutableStateOf(false) }
 
     val rightScroll = rememberScrollState()
     val rightScope = rememberCoroutineScope()
@@ -578,6 +581,13 @@ fun SettingsScreen(
                         fontSize = 13.sp,
                         modifier = Modifier.padding(top = 6.dp)
                     )
+                    Text(
+                        text = "Поддержать автора",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 14.dp)
+                    )
+                    CoffeeButton(onClick = { showCoffee = true })
                 }
             }
         }
@@ -592,6 +602,10 @@ fun SettingsScreen(
             link = info.link,
             onDismiss = { qrInfo = null }
         )
+    }
+
+    if (showCoffee) {
+        CoffeeDialog(onDismiss = { showCoffee = false })
     }
 
     if (showCitySearch) {
