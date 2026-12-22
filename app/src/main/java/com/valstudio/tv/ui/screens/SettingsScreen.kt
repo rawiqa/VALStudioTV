@@ -226,7 +226,7 @@ fun SettingsScreen(
                         onChange = { p -> onUpdateSettings { it.copy(dockOpacity = p / 100f) } }
                     )
                     TvActionItem(
-                        title = "Стеклянные плашки под значками в нижней панели",
+                        title = "Стеклянные плашки под значками (панель и «Все приложения»)",
                         value = if (settings.glassIconTiles) "Вкл" else "Выкл",
                         accentColor = accent,
                         onClick = { onUpdateSettings { it.copy(glassIconTiles = !it.glassIconTiles) } }

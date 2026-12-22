@@ -50,6 +50,7 @@ import com.valstudio.tv.data.model.AppInfo
 import com.valstudio.tv.data.model.LauncherSettings
 import com.valstudio.tv.ui.components.SeasonalWallpaper
 import com.valstudio.tv.ui.components.glass3D
+import com.valstudio.tv.ui.components.glassTile
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.CompositionLocalProvider
 import com.valstudio.tv.ui.components.AppIcon
@@ -139,6 +140,7 @@ fun AppDrawerScreen(
                 AppGridCard(
                     app = app,
                     inDock = inDock,
+                    glassTiles = settings.glassIconTiles,
                     accentColor = accentColor,
                     onLaunch = { onLaunchApp(app) },
                     onToggleDock = { onToggleDock(app) }
@@ -154,6 +156,7 @@ fun AppDrawerScreen(
 private fun AppGridCard(
     app: AppInfo,
     inDock: Boolean,
+    glassTiles: Boolean,
     accentColor: Color,
     onLaunch: () -> Unit,
     onToggleDock: () -> Unit
@@ -183,7 +186,18 @@ private fun AppGridCard(
                 .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AppIcon(app = app, size = 64.dp)
+            if (glassTiles) {
+                Box(
+                    modifier = Modifier
+                        .size(82.dp)
+                        .glassTile(18.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AppIcon(app = app, size = 56.dp)
+                }
+            } else {
+                AppIcon(app = app, size = 64.dp)
+            }
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = app.label,
