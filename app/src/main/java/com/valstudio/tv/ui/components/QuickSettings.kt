@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -162,7 +165,37 @@ fun QuickSettingsDialog(
     }
 }
 
-/** Список входов (HDMI 1/2/3, AV, USB…) прямо в стеклянном окне. */
+/** Одна плашка входа: фиксированной высоты, чтобы все пять входов выглядели одинаково и влезали в окно. */
+@Composable
+private fun InputRow(
+    title: String,
+    icon: ImageVector,
+    requester: FocusRequester?,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(22.dp)
+    val base = if (requester != null) Modifier.focusRequester(requester) else Modifier
+    Row(
+        modifier = base
+            .fillMaxWidth()
+            .height(58.dp)
+            .clip(shape)
+            .onFocusChanged { focused = it.isFocused }
+            .clickable(onClick = onClick)
+            .then(if (focused) Modifier.border(2.5.dp, Color.White, shape) else Modifier)
+            .glass3D(cornerRadius = 22.dp, elevation = 0.dp, tint = 0.2f)
+            .background(if (focused) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+            .padding(horizontal = 24.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+    }
+}
+
+/** Список входов (антенна, AV, HDMI) прямо в стеклянном окне. Плашки одинаковые; если входов много, список листается. */
 @Composable
 fun InputsDialog(
     inputs: List<TvInputEntry>,
@@ -176,22 +209,26 @@ fun InputsDialog(
         Column(
             modifier = Modifier
                 .width(520.dp)
+                .heightIn(max = 480.dp)
                 .glass3D(cornerRadius = 30.dp, elevation = 0.dp, tint = 0.9f)
-                .padding(26.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 24.dp, vertical = 22.dp)
         ) {
             Text("Входы ТВ", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            inputs.forEachIndexed { i, input ->
-                GlassTile(
-                    title = input.label,
-                    subtitle = if (input.passthrough) null else input.id,
-                    icon = if (input.passthrough) Icons.Rounded.SettingsInputHdmi else Icons.Rounded.LiveTv,
-                    big = false,
-                    modifier = Modifier.fillMaxWidth(),
-                    requester = if (i == 0) first else null,
-                    onClick = { if (System.currentTimeMillis() - openedAt > 400L) onPick(input) }
-                )
+            Spacer(Modifier.height(12.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                inputs.forEachIndexed { i, input ->
+                    InputRow(
+                        title = input.label,
+                        icon = if (input.passthrough) Icons.Rounded.SettingsInputHdmi else Icons.Rounded.LiveTv,
+                        requester = if (i == 0) first else null,
+                        onClick = { if (System.currentTimeMillis() - openedAt > 400L) onPick(input) }
+                    )
+                }
             }
         }
     }

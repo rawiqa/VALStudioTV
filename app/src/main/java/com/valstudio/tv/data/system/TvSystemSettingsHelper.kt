@@ -13,6 +13,9 @@ import android.provider.Settings
 
 data class TvInputEntry(val id: String, val label: String, val passthrough: Boolean = true)
 
+/** Настоящие аппаратные входы имеют id вида «пакет/.Сервис/HW3». Сервисы вроде «VK Видео» входами не являются. */
+private val HARDWARE_INPUT_ID = Regex("/HW\\d+")
+
 class TvSystemSettingsHelper(private val context: Context) {
 
     fun openSystemSettings(): Boolean = launchSafe(Intent(Settings.ACTION_SETTINGS))
@@ -23,8 +26,23 @@ class TvSystemSettingsHelper(private val context: Context) {
 
     fun openDeviceInfoSettings(): Boolean = launchSafe(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
 
-    /** Все входы телевизора: антенна (тюнер), HDMI, AV и т.д. Тюнер идёт первым. */
-    fun listInputs(): List<TvInputEntry> = runCatching {
+    /**
+     * Входы для окна «Входы ТВ»: антенна (один тюнер), AV и HDMI. Служебные сервисы приложений
+     * (например «VK Видео») отбрасываются, а если тюнеров несколько (цифровой и аналоговый),
+     * остаётся один, предпочтительно ATV. Тюнер идёт первым.
+     */
+    fun listInputs(): List<TvInputEntry> {
+        val real = rawInputs().filter { it.passthrough || HARDWARE_INPUT_ID.containsMatchIn(it.id) }
+        val tuners = real.filter { !it.passthrough }
+        val keptTuner = if (tuners.size > 1) {
+            tuners.firstOrNull { it.id.contains("analog", ignoreCase = true) || it.label.equals("ATV", ignoreCase = true) }
+                ?: tuners.first()
+        } else null
+        return real.filter { it.passthrough || tuners.size <= 1 || it == keptTuner }
+    }
+
+    /** Все входы, которые отдаёт система, без фильтрации. Тюнер идёт первым. */
+    private fun rawInputs(): List<TvInputEntry> = runCatching {
         val tm = context.getSystemService(Context.TV_INPUT_SERVICE) as TvInputManager
         tm.tvInputList
             .filter { !it.isHidden(context) }
@@ -47,7 +65,7 @@ class TvSystemSettingsHelper(private val context: Context) {
     }
 
     fun openLiveTv(): Boolean {
-        val tuner = listInputs().firstOrNull { !it.passthrough }
+        val tuner = rawInputs().firstOrNull { !it.passthrough }
         if (tuner != null && launchSafe(Intent(Intent.ACTION_VIEW, TvContract.buildChannelsUriForInput(tuner.id)))) return true
         val pm = context.packageManager
         // Xiaomi: системное приложение «Live TV» (com.mitv.livetv) — эфирные каналы с антенны
