@@ -179,8 +179,13 @@ class MainActivity : ComponentActivity() {
                                 if (announce && info.versionName != dismissedUpdateVersion) showUpdateDialog = true
                             }
                         }
-                        .onFailure {
-                            updateState = UpdateState.Error("Не удалось проверить (нет связи с GitHub)")
+                        .onFailure { err ->
+                            updateState = UpdateState.Error(
+                                if (err is com.valstudio.tv.data.update.ReleaseNotReadyException)
+                                    "Обновление ещё готовится, попробуйте через пару минут"
+                                else
+                                    "Не удалось проверить (нет связи с GitHub)"
+                            )
                         }
                 }
             }
@@ -234,12 +239,12 @@ class MainActivity : ComponentActivity() {
 
             suspend fun autoCheckUpdates() {
                 if (autoChecking) return
-                if (System.currentTimeMillis() - lastAutoCheckOkAt < 10 * 60_000L) return
+                if (System.currentTimeMillis() - lastAutoCheckOkAt < 5 * 60_000L) return
                 autoChecking = true
                 try {
                     val saved = settingsRepository.settingsFlow.first()
                     if (!saved.autoUpdateCheck) return
-                    for (pause in listOf(0L, 10_000L, 20_000L, 40_000L, 60_000L)) {
+                    for (pause in listOf(0L, 10_000L, 20_000L, 40_000L, 60_000L, 90_000L, 120_000L, 180_000L)) {
                         if (pause > 0) delay(pause)
                         checkForUpdate(announce = true)
                         delay(300)
@@ -260,7 +265,7 @@ class MainActivity : ComponentActivity() {
             }
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(30 * 60_000L)
+                    delay(15 * 60_000L)
                     autoCheckUpdates()
                 }
             }

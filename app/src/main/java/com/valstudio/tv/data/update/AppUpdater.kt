@@ -16,6 +16,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
+/** Релиз на GitHub уже создан, но APK к нему ещё собирается и загружается. */
+class ReleaseNotReadyException : Exception("Релиз ещё готовится: APK пока не загружен")
+
 data class UpdateInfo(
     val versionName: String,
     val downloadUrl: String,
@@ -68,7 +71,7 @@ class AppUpdater(private val context: Context) {
                         }
                         if (chosen == null && name.endsWith(".apk")) chosen = asset
                     }
-                    val apk = chosen ?: error("В релизе нет APK")
+                    val apk = chosen ?: throw ReleaseNotReadyException()
                     val digest = apk.optString("digest", "")
                     UpdateInfo(
                         versionName = remoteVersion,
