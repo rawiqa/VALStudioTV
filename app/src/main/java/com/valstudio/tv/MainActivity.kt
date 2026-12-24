@@ -94,6 +94,42 @@ class MainActivity : ComponentActivity() {
             var currentRoute by routeState
             var weatherState by remember { mutableStateOf(WeatherState()) }
             var showHomeDialog by remember { mutableStateOf(false) }
+            // подсказка про главный экран: (текст, предлагать ли открыть настройки ТВ)
+            var homeGuide by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+            var homeRequestAt by remember { mutableStateOf(0L) }
+
+            fun homeFallback() {
+                if (!tvSettingsHelper.openHomeSettingsFallback()) {
+                    homeGuide = Pair(
+                        "Эта приставка не открывает выбор главного экрана из приложения. Сделайте так:\n" +
+                            "1. Нажмите кнопку Home на пульте. Если система спросит, чем открыть, выберите VAL STUDIO TV и «Всегда».\n" +
+                            "2. Или откройте настройки ТВ: Приложения → Приложения по умолчанию → Главный экран.\n" +
+                            "3. Через компьютер: adb shell cmd package set-home-activity com.valstudio.tv/.MainActivity",
+                        true
+                    )
+                }
+            }
+
+            val homeRoleLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                // Если системное окно закрылось сразу (у ТВ-приставок у него нет интерфейса), пробуем запасные пути.
+                val tooFast = System.currentTimeMillis() - homeRequestAt < 800L
+                if (result.resultCode != android.app.Activity.RESULT_OK && tooFast) homeFallback()
+            }
+
+            fun startHomeSetup() {
+                if (tvSettingsHelper.isDefaultHomeLauncher()) {
+                    homeGuide = Pair("VAL STUDIO TV уже назначен главным экраном. Ничего менять не нужно.", false)
+                    return
+                }
+                val roleIntent = tvSettingsHelper.homeRoleRequestIntent()
+                if (roleIntent != null) {
+                    homeRequestAt = System.currentTimeMillis()
+                    if (runCatching { homeRoleLauncher.launch(roleIntent) }.isSuccess) return
+                }
+                homeFallback()
+            }
             var updateState by remember { mutableStateOf<UpdateState>(UpdateState.Idle) }
             var showUpdateDialog by remember { mutableStateOf(false) }
             var showUpdateProgress by remember { mutableStateOf(false) }
@@ -409,7 +445,7 @@ class MainActivity : ComponentActivity() {
                         onOpenWifiSettings = { tvSettingsHelper.openWifiSettings() },
                         onOpenAppsSettings = { tvSettingsHelper.openAppsSettings() },
                         onOpenDeviceInfo = { tvSettingsHelper.openDeviceInfoSettings() },
-                        onSetHomeLauncher = { tvSettingsHelper.openHomeLauncherPicker() },
+                        onSetHomeLauncher = { startHomeSetup() },
                         onResetAllSettings = {
                             scope.launch { settingsRepository.resetAll() }
                         },
@@ -476,6 +512,20 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                homeGuide?.let { (message, offerSettings) ->
+                    GlassAlert(
+                        title = "Главный экран",
+                        text = message,
+                        confirmText = if (offerSettings) "Открыть настройки ТВ" else "Понятно",
+                        onConfirm = {
+                            homeGuide = null
+                            if (offerSettings) tvSettingsHelper.openSystemSettings()
+                        },
+                        dismissText = if (offerSettings) "Закрыть" else null,
+                        onDismiss = { homeGuide = null }
+                    )
+                }
+
                 if (showHomeDialog) {
                     GlassAlert(
                         title = "Назначить VAL STUDIO TV домашним экраном",
@@ -486,7 +536,7 @@ class MainActivity : ComponentActivity() {
                             scope.launch {
                                 settingsRepository.updateSettings { it.copy(homeSetupPromptDismissed = true) }
                             }
-                            tvSettingsHelper.openHomeLauncherPicker()
+                            startHomeSetup()
                         },
                         dismissText = "Позже",
                         onDismiss = {

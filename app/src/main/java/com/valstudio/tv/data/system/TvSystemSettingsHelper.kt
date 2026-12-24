@@ -83,21 +83,22 @@ class TvSystemSettingsHelper(private val context: Context) {
         return false
     }
 
-    fun openHomeLauncherPicker(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roleManager = context.getSystemService(RoleManager::class.java)
-            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME) && !roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
-                val roleIntent = roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)
-                if (launchSafe(roleIntent)) return true
-            }
-        }
-        if (launchSafe(Intent(Settings.ACTION_HOME_SETTINGS))) return true
-        val chooser = Intent.createChooser(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-            "Выбор домашнего экрана"
-        )
-        return launchSafe(chooser)
+    /**
+     * Системный запрос роли «Главный экран» (Android 10+). Его нужно запускать из Activity через
+     * startActivityForResult, без флага NEW_TASK, иначе система сразу закрывает окно и ничего не происходит.
+     * Возвращает null, если роль недоступна или лаунчер уже главный.
+     */
+    fun homeRoleRequestIntent(): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        val roleManager = context.getSystemService(RoleManager::class.java) ?: return null
+        if (!roleManager.isRoleAvailable(RoleManager.ROLE_HOME) || roleManager.isRoleHeld(RoleManager.ROLE_HOME)) return null
+        return roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME)
     }
+
+    /** Запасные пути: системный экран выбора главного экрана или приложений по умолчанию. */
+    fun openHomeSettingsFallback(): Boolean =
+        launchSafe(Intent(Settings.ACTION_HOME_SETTINGS)) ||
+            launchSafe(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
 
     fun isDefaultHomeLauncher(): Boolean {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
