@@ -229,7 +229,6 @@ fun HomeScreen(
                     showQuick = false
                     if (list.isEmpty()) onOpenTvSettings() else inputsList = list
                 },
-                onLiveTv = { showQuick = false; onOpenLiveTv() },
                 onDismiss = { showQuick = false }
             )
         }

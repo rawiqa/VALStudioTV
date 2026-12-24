@@ -68,58 +68,44 @@ fun SettingsPill(modifier: Modifier = Modifier, onClick: () -> Unit) {
 @Composable
 private fun GlassTile(
     title: String,
+    subtitle: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    big: Boolean = true,
     requester: FocusRequester? = null,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(26.dp)
     val base = if (requester != null) modifier.focusRequester(requester) else modifier
-    Column(
+    Row(
         modifier = base
+            .fillMaxWidth()
+            .height(96.dp)
             .clip(shape)
             .onFocusChanged { focused = it.isFocused }
             .clickable(onClick = onClick)
             .then(if (focused) Modifier.border(2.5.dp, Color.White, shape) else Modifier)
             .glass3D(cornerRadius = 26.dp, elevation = 0.dp, tint = 0.2f)
             .background(if (focused) Color.White.copy(alpha = 0.16f) else Color.Transparent)
-            .padding(horizontal = 18.dp, vertical = if (big) 26.dp else 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .padding(horizontal = 28.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (big) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(38.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
-            if (subtitle != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(subtitle, color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp, textAlign = TextAlign.Center)
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                    if (subtitle != null) {
-                        Text(subtitle, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 1)
-                    }
-                }
-            }
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+        Spacer(Modifier.width(22.dp))
+        Column {
+            Text(title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Spacer(Modifier.height(3.dp))
+            Text(subtitle, color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp, maxLines = 1)
         }
     }
 }
 
-/** Стеклянное окно с четырьмя плитками: настройки лаунчера, настройки ТВ, входы, ТВ-каналы. */
+/** Стеклянное окно с тремя одинаковыми плашками столбиком: настройки лаунчера, настройки ТВ, входы. */
 @Composable
 fun QuickSettingsDialog(
     onLauncherSettings: () -> Unit,
     onTvSettings: () -> Unit,
     onInputs: () -> Unit,
-    onLiveTv: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val first = remember { FocusRequester() }
@@ -130,31 +116,23 @@ fun QuickSettingsDialog(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             modifier = Modifier
-                .width(760.dp)
+                .width(520.dp)
                 .glass3D(cornerRadius = 34.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(26.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                GlassTile(
-                    title = "Главный экран", subtitle = "Настройки лаунчера", icon = Icons.Rounded.Tune,
-                    modifier = Modifier.weight(1f), requester = first, onClick = guarded(onLauncherSettings)
-                )
-                GlassTile(
-                    title = "Настройки ТВ", subtitle = "Системные параметры", icon = Icons.Rounded.Settings,
-                    modifier = Modifier.weight(1f), onClick = guarded(onTvSettings)
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                GlassTile(
-                    title = "Входы ТВ", icon = Icons.Rounded.SettingsInputHdmi, big = false,
-                    modifier = Modifier.weight(1f), onClick = guarded(onInputs)
-                )
-                GlassTile(
-                    title = "ТВ-каналы", icon = Icons.Rounded.LiveTv, big = false,
-                    modifier = Modifier.weight(1f), onClick = guarded(onLiveTv)
-                )
-            }
+            GlassTile(
+                title = "Главный экран", subtitle = "Настройки лаунчера", icon = Icons.Rounded.Tune,
+                requester = first, onClick = guarded(onLauncherSettings)
+            )
+            GlassTile(
+                title = "Настройки ТВ", subtitle = "Системные параметры", icon = Icons.Rounded.Settings,
+                onClick = guarded(onTvSettings)
+            )
+            GlassTile(
+                title = "Входы ТВ", subtitle = "Антенна, AV, HDMI", icon = Icons.Rounded.SettingsInputHdmi,
+                onClick = guarded(onInputs)
+            )
             Text(
                 text = "OK — открыть  ·  Назад — закрыть",
                 color = Color.White.copy(alpha = 0.6f),
