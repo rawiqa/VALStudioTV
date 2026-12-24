@@ -34,7 +34,7 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/04-quick-settings.webp" alt="Окно быстрых настроек"><br><sub>Окно быстрых настроек (шестерёнка): настройки лаунчера и ТВ, входы, ТВ-каналы</sub></td>
+    <td width="50%"><img src="docs/screenshots/04-quick-settings.webp" alt="Окно быстрых настроек"><br><sub>Окно быстрых настроек (шестерёнка): настройки лаунчера, настройки ТВ, входы</sub></td>
     <td width="50%"><img src="docs/screenshots/02-all-apps.webp" alt="Все приложения"><br><sub>Все приложения: добавление в нижнюю панель</sub></td>
   </tr>
   <tr>
