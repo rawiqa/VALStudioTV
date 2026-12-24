@@ -16,17 +16,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.delay
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Частицы снега в плоских массивах: после создания новые объекты не появляются,
- * кадр только сдвигает числа. Размеры хранятся в пикселях.
+ * Снежинки в плоских массивах: после создания новые объекты не появляются,
+ * кадр только сдвигает числа. Размеры хранятся в пикселях, r — длина луча снежинки.
  */
 private class SnowField(val count: Int) {
     val x = FloatArray(count)
@@ -34,6 +36,11 @@ private class SnowField(val count: Int) {
     val vy = FloatArray(count)
     val r = FloatArray(count)
     val a = FloatArray(count)
+    val stroke = FloatArray(count)
+    val cosA = FloatArray(count)
+    val sinA = FloatArray(count)
+    private val ang = FloatArray(count)
+    private val spin = FloatArray(count)
     private val phase = FloatArray(count)
     private val sway = FloatArray(count)
     private val rnd = Random(7)
@@ -54,11 +61,16 @@ private class SnowField(val count: Int) {
 
     private fun seed(i: Int, anywhere: Boolean) {
         val s = rnd.nextFloat() // 0..1: от мелких к средним
-        r[i] = (1.4f + s * 2.2f) * d
+        r[i] = (2.4f + s * 3.4f) * d
+        stroke[i] = (0.8f + s * 0.7f) * d
         vy[i] = (16f + s * 24f + rnd.nextFloat() * 8f) * d // медленное падение
-        a[i] = 0.45f + rnd.nextFloat() * 0.4f
+        a[i] = 0.55f + rnd.nextFloat() * 0.35f
         phase[i] = rnd.nextFloat() * 6.2832f
         sway[i] = (5f + rnd.nextFloat() * 9f) * d
+        ang[i] = rnd.nextFloat() * 6.2832f
+        spin[i] = (rnd.nextFloat() - 0.5f) * 0.7f // медленное вращение
+        cosA[i] = cos(ang[i])
+        sinA[i] = sin(ang[i])
         x[i] = rnd.nextFloat() * w
         y[i] = if (anywhere) rnd.nextFloat() * h else -r[i] * 2f - rnd.nextFloat() * h * 0.1f
     }
@@ -67,6 +79,9 @@ private class SnowField(val count: Int) {
         t += dt
         for (i in 0 until count) {
             y[i] += vy[i] * dt
+            ang[i] += spin[i] * dt
+            cosA[i] = cos(ang[i])
+            sinA[i] = sin(ang[i])
             if (y[i] - r[i] > h) seed(i, false)
         }
     }
@@ -91,8 +106,8 @@ private fun findLifecycleOwner(context: Context): LifecycleOwner? {
 }
 
 /**
- * Падающий снег одним лёгким слоем Canvas поверх обоев: 26 снежинок и 24 кадра в секунду
- * (на слабых устройствах 14 снежинок, 15 кадров и без ореола). Анимация стоит на паузе,
+ * Падающий снег одним лёгким слоем Canvas поверх обоев: 36 снежинок и 24 кадра в секунду
+ * (на слабых устройствах 18 снежинок, 15 кадров, без веточек и ореола). Анимация стоит на паузе,
  * пока экран не виден (приложение в фоне), а при уходе с главного экрана слой просто убирается.
  * Номер кадра читается только при отрисовке, поэтому остальной интерфейс не пересобирается.
  */
@@ -100,7 +115,7 @@ private fun findLifecycleOwner(context: Context): LifecycleOwner? {
 fun SnowEffect(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lowEnd = remember { isLowEndDevice(context) }
-    val count = if (lowEnd) 14 else 26
+    val count = if (lowEnd) 18 else 36
     val fps = if (lowEnd) 15 else 24
     val field = remember(count) { SnowField(count) }
     val frame = remember { mutableLongStateOf(0L) }
@@ -138,11 +153,36 @@ fun SnowEffect(modifier: Modifier = Modifier) {
         for (i in 0 until field.count) {
             val cx = field.xAt(i)
             val cy = field.y[i]
-            val rr = field.r[i]
-            if (!lowEnd && rr > 2.6f * density) {
-                drawCircle(Color.White.copy(alpha = field.a[i] * 0.22f), rr * 2.2f, Offset(cx, cy))
+            val len = field.r[i]
+            val sw = field.stroke[i]
+            val color = Color.White.copy(alpha = field.a[i])
+            val big = !lowEnd && len > 4.2f * density
+            if (big) {
+                // мягкий ореол у крупных снежинок
+                drawCircle(Color.White.copy(alpha = field.a[i] * 0.14f), len * 1.6f, Offset(cx, cy))
             }
-            drawCircle(Color.White.copy(alpha = field.a[i]), rr, Offset(cx, cy))
+            // шесть лучей через поворот на 60 градусов
+            var dx = field.cosA[i]
+            var dy = field.sinA[i]
+            for (k in 0 until 6) {
+                val ex = cx + dx * len
+                val ey = cy + dy * len
+                drawLine(color, Offset(cx, cy), Offset(ex, ey), sw, StrokeCap.Round)
+                if (big) {
+                    // две веточки на каждом луче
+                    val bx = cx + dx * len * 0.58f
+                    val by = cy + dy * len * 0.58f
+                    val bl = len * 0.34f
+                    val px = -dy
+                    val py = dx
+                    drawLine(color, Offset(bx, by), Offset(bx + (dx * 0.5f + px * 0.866f) * bl, by + (dy * 0.5f + py * 0.866f) * bl), sw * 0.8f, StrokeCap.Round)
+                    drawLine(color, Offset(bx, by), Offset(bx + (dx * 0.5f - px * 0.866f) * bl, by + (dy * 0.5f - py * 0.866f) * bl), sw * 0.8f, StrokeCap.Round)
+                }
+                val ndx = dx * 0.5f - dy * 0.8660254f
+                dy = dx * 0.8660254f + dy * 0.5f
+                dx = ndx
+            }
+            drawCircle(color, sw * 0.9f, Offset(cx, cy))
         }
     }
 }
