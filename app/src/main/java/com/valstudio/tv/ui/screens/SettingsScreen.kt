@@ -234,6 +234,12 @@ fun SettingsScreen(
                         accentColor = accent,
                         onClick = { onUpdateSettings { it.copy(glassIconTiles = !it.glassIconTiles) } }
                     )
+                    TvActionItem(
+                        title = "Падающий снег на главном экране",
+                        value = if (settings.snowEffect) "Вкл" else "Выкл",
+                        accentColor = accent,
+                        onClick = { onUpdateSettings { it.copy(snowEffect = !it.snowEffect) } }
+                    )
                 }
 
                 SettingsSection.CLOCK -> {

@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
+import com.valstudio.tv.ui.components.SnowEffect
+import com.valstudio.tv.ui.components.SantaHat
+import com.valstudio.tv.ui.components.isSantaSeason
 import com.valstudio.tv.ui.components.NewYearCountdown
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -100,6 +107,11 @@ fun HomeScreen(
                 )
         )
 
+        // снегопад: один лёгкий слой поверх обоев, уходит вместе с главным экраном
+        if (settings.snowEffect) {
+            SnowEffect()
+        }
+
         if (settings.showCalendar) {
             CalendarWidget(
                 onClick = { showYear = true },
@@ -155,6 +167,14 @@ fun HomeScreen(
             ClockPosition.CENTER -> Modifier.padding(bottom = 110.dp - timerShift)
         }
 
+        // шапка Санты на плашке часов: до 8 января включительно, дальше исчезает сама
+        val santaSeason by produceState(initialValue = isSantaSeason()) {
+            while (true) {
+                delay(60_000L)
+                value = isSantaSeason()
+            }
+        }
+
         if (settings.showClock || settings.showNewYearTimer) {
             Column(
                 modifier = Modifier
@@ -162,7 +182,19 @@ fun HomeScreen(
                     .then(clockPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (settings.showClock) ClockWidget(settings = settings)
+                if (settings.showClock) {
+                    Box {
+                        ClockWidget(settings = settings)
+                        if (santaSeason) {
+                            SantaHat(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 16.dp, y = (-76).dp)
+                                    .size(width = 124.dp, height = 100.dp)
+                            )
+                        }
+                    }
+                }
                 if (settings.showNewYearTimer) {
                     if (settings.showClock) Spacer(modifier = Modifier.height(10.dp))
                     NewYearCountdown()

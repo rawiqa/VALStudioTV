@@ -74,6 +74,7 @@ data class LauncherSettings(
     val showCalendar: Boolean = true,
     val showNewYearTimer: Boolean = true,
     val glassIconTiles: Boolean = true,
+    val snowEffect: Boolean = true,
     val wallpaperPreset: WallpaperPreset = WallpaperPreset.AUTO,
     val customWallpaperPath: String? = null,
     val accentColorHex: Long = 0xFF38BDF8,
