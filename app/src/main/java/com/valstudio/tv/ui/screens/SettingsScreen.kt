@@ -1,5 +1,6 @@
 package com.valstudio.tv.ui.screens
 
+import com.valstudio.tv.ui.components.navThrottle
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -845,7 +846,7 @@ private fun CitySearchDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(680.dp)
                 .glass3D(cornerRadius = 28.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(26.dp),

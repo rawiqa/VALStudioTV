@@ -143,7 +143,7 @@ fun CoffeeDialog(onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { runCatching { closeFocus.requestFocus() } }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(640.dp)
                 .glass3D(cornerRadius = 30.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(horizontal = 32.dp, vertical = 26.dp),

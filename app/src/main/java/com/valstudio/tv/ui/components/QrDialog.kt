@@ -43,7 +43,7 @@ fun QrDialog(
     LaunchedEffect(Unit) { runCatching { closeFocus.requestFocus() } }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(480.dp)
                 .glass3D(cornerRadius = 30.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(26.dp),

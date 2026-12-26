@@ -67,7 +67,7 @@ fun UpdateDialog(
     ) {
         CompositionLocalProvider(LocalPanelAlpha provides 0.88f) {
             Column(
-                modifier = Modifier
+                modifier = Modifier.navThrottle()
                     .width(580.dp)
                     .glass3D(cornerRadius = 30.dp, elevation = 0.dp)
                     .padding(28.dp),

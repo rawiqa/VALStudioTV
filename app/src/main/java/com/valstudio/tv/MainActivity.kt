@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.KeyEvent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import com.valstudio.tv.ui.components.NavThrottle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -69,6 +71,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         resumeTick++
     }
+
+    // Ровная навигация стрелками при удержании кнопки: повторы идут не чаще заданного темпа.
+    private val navThrottle = NavThrottle()
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        if (!navThrottle.allow(event)) true else super.dispatchKeyEvent(event)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

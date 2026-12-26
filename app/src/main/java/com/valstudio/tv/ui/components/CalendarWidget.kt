@@ -141,7 +141,7 @@ fun YearCalendarDialog(onDismiss: () -> Unit) {
     ) {
         val shape = RoundedCornerShape(28.dp)
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .fillMaxWidth(0.94f)
                 .glass3D(cornerRadius = 28.dp, elevation = 0.dp, tint = 0.9f)
                 .focusRequester(focusRequester)

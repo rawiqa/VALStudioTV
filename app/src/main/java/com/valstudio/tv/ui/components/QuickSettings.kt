@@ -115,7 +115,7 @@ fun QuickSettingsDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(520.dp)
                 .glass3D(cornerRadius = 34.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(26.dp),
@@ -185,7 +185,7 @@ fun InputsDialog(
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(520.dp)
                 .heightIn(max = 480.dp)
                 .glass3D(cornerRadius = 30.dp, elevation = 0.dp, tint = 0.9f)

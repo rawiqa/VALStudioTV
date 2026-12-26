@@ -46,7 +46,7 @@ fun GlassAlert(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .width(580.dp)
                 .glass3D(cornerRadius = 30.dp, elevation = 0.dp, tint = 0.9f)
                 .padding(28.dp),

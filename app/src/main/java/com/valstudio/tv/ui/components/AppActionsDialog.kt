@@ -59,7 +59,7 @@ fun AppActionsDialog(
             if (System.currentTimeMillis() - openedAt > 500L) action()
         }
         Column(
-            modifier = Modifier
+            modifier = Modifier.navThrottle()
                 .onPreviewKeyEvent { e ->
                     val center = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                     center && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0
